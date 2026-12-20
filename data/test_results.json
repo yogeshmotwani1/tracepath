@@ -1,0 +1,308 @@
+{
+ "run_at": "2026-12-20 09:54 UTC",
+ "python": "3.13",
+ "passed": 50,
+ "total": 50,
+ "tests": [
+  {
+   "file": "test_cache.py",
+   "name": "test_sixteen_concurrent_identical_requests_make_one_call",
+   "status": "passed",
+   "seconds": 0.204
+  },
+  {
+   "file": "test_cache.py",
+   "name": "test_different_questions_are_not_merged",
+   "status": "passed",
+   "seconds": 0.0
+  },
+  {
+   "file": "test_cache.py",
+   "name": "test_errors_reach_waiters_and_are_not_cached",
+   "status": "passed",
+   "seconds": 0.052
+  },
+  {
+   "file": "test_cache.py",
+   "name": "test_ttl_expiry",
+   "status": "passed",
+   "seconds": 0.0
+  },
+  {
+   "file": "test_cache.py",
+   "name": "test_assistant_coalesces_concurrent_identical_questions",
+   "status": "passed",
+   "seconds": 0.216
+  },
+  {
+   "file": "test_cache.py",
+   "name": "test_maxsize_evicts_oldest[1]",
+   "status": "passed",
+   "seconds": 0.0
+  },
+  {
+   "file": "test_cache.py",
+   "name": "test_maxsize_evicts_oldest[4]",
+   "status": "passed",
+   "seconds": 0.0
+  },
+  {
+   "file": "test_conversation.py",
+   "name": "test_follow_ups_stay_on_the_same_incident",
+   "status": "passed",
+   "seconds": 0.011
+  },
+  {
+   "file": "test_conversation.py",
+   "name": "test_new_topic_switches_focus",
+   "status": "passed",
+   "seconds": 0.01
+  },
+  {
+   "file": "test_conversation.py",
+   "name": "test_threads_are_independent",
+   "status": "passed",
+   "seconds": 0.01
+  },
+  {
+   "file": "test_conversation.py",
+   "name": "test_owner_answer_points_at_team_that_owns_the_change",
+   "status": "passed",
+   "seconds": 0.01
+  },
+  {
+   "file": "test_conversation.py",
+   "name": "test_conversation_eval_runs",
+   "status": "passed",
+   "seconds": 0.084
+  },
+  {
+   "file": "test_embeddings.py",
+   "name": "test_tokenizer_matches_transformers_js",
+   "status": "passed",
+   "seconds": 0.012
+  },
+  {
+   "file": "test_embeddings.py",
+   "name": "test_minilm_embeddings_are_unit_length_and_semantic",
+   "status": "passed",
+   "seconds": 0.137
+  },
+  {
+   "file": "test_embeddings.py",
+   "name": "test_vector_index_ranks_by_cosine",
+   "status": "passed",
+   "seconds": 0.0
+  },
+  {
+   "file": "test_embeddings.py",
+   "name": "test_vector_index_rejects_mixed_models",
+   "status": "passed",
+   "seconds": 0.0
+  },
+  {
+   "file": "test_embeddings.py",
+   "name": "test_hybrid_beats_keyword_on_held_out_questions",
+   "status": "passed",
+   "seconds": 0.116
+  },
+  {
+   "file": "test_embeddings.py",
+   "name": "test_hybrid_includes_incidents_with_no_shared_words",
+   "status": "passed",
+   "seconds": 0.01
+  },
+  {
+   "file": "test_embeddings.py",
+   "name": "test_hybrid_conversations",
+   "status": "passed",
+   "seconds": 0.09
+  },
+  {
+   "file": "test_events.py",
+   "name": "test_newer_version_changes_the_answer",
+   "status": "passed",
+   "seconds": 0.011
+  },
+  {
+   "file": "test_events.py",
+   "name": "test_stale_and_duplicate_events_are_ignored",
+   "status": "passed",
+   "seconds": 0.01
+  },
+  {
+   "file": "test_events.py",
+   "name": "test_offsets_are_committed",
+   "status": "passed",
+   "seconds": 0.018
+  },
+  {
+   "file": "test_events.py",
+   "name": "test_restart_rebuilds_index_by_replaying_the_log",
+   "status": "passed",
+   "seconds": 0.021
+  },
+  {
+   "file": "test_events.py",
+   "name": "test_update_invalidates_cached_answers",
+   "status": "passed",
+   "seconds": 0.011
+  },
+  {
+   "file": "test_llm.py",
+   "name": "test_request_and_grounded_reply",
+   "status": "passed",
+   "seconds": 0.52
+  },
+  {
+   "file": "test_llm.py",
+   "name": "test_falls_back_on_server_error",
+   "status": "passed",
+   "seconds": 0.512
+  },
+  {
+   "file": "test_llm.py",
+   "name": "test_falls_back_when_reply_cites_nothing",
+   "status": "passed",
+   "seconds": 0.512
+  },
+  {
+   "file": "test_llm.py",
+   "name": "test_falls_back_when_reply_cites_an_unknown_id",
+   "status": "passed",
+   "seconds": 0.513
+  },
+  {
+   "file": "test_llm.py",
+   "name": "test_falls_back_when_no_server",
+   "status": "passed",
+   "seconds": 0.011
+  },
+  {
+   "file": "test_llm.py",
+   "name": "test_messages_are_shared_with_the_browser",
+   "status": "passed",
+   "seconds": 0.008
+  },
+  {
+   "file": "test_postmortems.py",
+   "name": "test_dataset_is_real_and_linked",
+   "status": "passed",
+   "seconds": 0.0
+  },
+  {
+   "file": "test_postmortems.py",
+   "name": "test_postmortem_search_keyword_and_hybrid",
+   "status": "passed",
+   "seconds": 0.054
+  },
+  {
+   "file": "test_postmortems.py",
+   "name": "test_answers_include_similar_public_postmortems",
+   "status": "passed",
+   "seconds": 0.012
+  },
+  {
+   "file": "test_postmortems.py",
+   "name": "test_unmatched_question_falls_back_to_public_postmortems",
+   "status": "passed",
+   "seconds": 0.011
+  },
+  {
+   "file": "test_redis_streams.py",
+   "name": "test_client_round_trips_and_errors",
+   "status": "passed",
+   "seconds": 0.117
+  },
+  {
+   "file": "test_redis_streams.py",
+   "name": "test_consumer_group_applies_acks_and_ignores_stale",
+   "status": "passed",
+   "seconds": 0.13
+  },
+  {
+   "file": "test_redis_streams.py",
+   "name": "test_restart_replays_the_stream",
+   "status": "passed",
+   "seconds": 0.137
+  },
+  {
+   "file": "test_redis_streams.py",
+   "name": "test_services_over_redis",
+   "status": "passed",
+   "seconds": 0.227
+  },
+  {
+   "file": "test_retrieval.py",
+   "name": "test_fts5_is_used_when_available",
+   "status": "passed",
+   "seconds": 0.009
+  },
+  {
+   "file": "test_retrieval.py",
+   "name": "test_checkout_timeout_walks_graph_to_release_team_and_runbook",
+   "status": "passed",
+   "seconds": 0.01
+  },
+  {
+   "file": "test_retrieval.py",
+   "name": "test_held_out_questions_meet_regression_floor",
+   "status": "passed",
+   "seconds": 0.037
+  },
+  {
+   "file": "test_retrieval.py",
+   "name": "test_python_bm25_fallback_matches_fts5",
+   "status": "passed",
+   "seconds": 0.06
+  },
+  {
+   "file": "test_retrieval.py",
+   "name": "test_intent_words_do_not_drive_search",
+   "status": "passed",
+   "seconds": 0.0
+  },
+  {
+   "file": "test_retrieval.py",
+   "name": "test_synonyms_expand_plain_language",
+   "status": "passed",
+   "seconds": 0.0
+  },
+  {
+   "file": "test_retrieval.py",
+   "name": "test_off_topic_questions_return_no_match",
+   "status": "passed",
+   "seconds": 0.009
+  },
+  {
+   "file": "test_services.py",
+   "name": "test_ask_endpoint",
+   "status": "passed",
+   "seconds": 0.102
+  },
+  {
+   "file": "test_services.py",
+   "name": "test_runbook_update_flows_from_ingest_to_search",
+   "status": "passed",
+   "seconds": 0.107
+  },
+  {
+   "file": "test_services.py",
+   "name": "test_stale_event_is_ignored_by_search",
+   "status": "passed",
+   "seconds": 0.105
+  },
+  {
+   "file": "test_services.py",
+   "name": "test_search_service_restart_replays_log",
+   "status": "passed",
+   "seconds": 0.206
+  },
+  {
+   "file": "test_services.py",
+   "name": "test_ingest_validation",
+   "status": "passed",
+   "seconds": 0.096
+  }
+ ]
+}

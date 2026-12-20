@@ -1,0 +1,1360 @@
+{
+ "teams": [
+  {
+   "id": "payments-platform",
+   "name": "Payments Platform",
+   "oncall": "#payments-oncall"
+  },
+  {
+   "id": "checkout-experience",
+   "name": "Checkout Experience",
+   "oncall": "#checkout-oncall"
+  },
+  {
+   "id": "identity",
+   "name": "Identity",
+   "oncall": "#identity-oncall"
+  },
+  {
+   "id": "messaging",
+   "name": "Messaging",
+   "oncall": "#messaging-oncall"
+  },
+  {
+   "id": "search-discovery",
+   "name": "Search & Discovery",
+   "oncall": "#search-oncall"
+  },
+  {
+   "id": "fulfilment",
+   "name": "Fulfilment",
+   "oncall": "#fulfilment-oncall"
+  },
+  {
+   "id": "edge-media",
+   "name": "Edge & Media",
+   "oncall": "#edge-oncall"
+  },
+  {
+   "id": "mobile-platform",
+   "name": "Mobile Platform",
+   "oncall": "#mobile-oncall"
+  }
+ ],
+ "services": [
+  {
+   "id": "checkout",
+   "team": "checkout-experience",
+   "description": "Web checkout flow and order placement",
+   "depends_on": [
+    "cart",
+    "payments-gateway",
+    "inventory"
+   ]
+  },
+  {
+   "id": "cart",
+   "team": "checkout-experience",
+   "description": "Shopping cart and guest-cart merge",
+   "depends_on": [
+    "sessions"
+   ]
+  },
+  {
+   "id": "payments-gateway",
+   "team": "payments-platform",
+   "description": "Card authorisation through external acquirers",
+   "depends_on": [
+    "ledger"
+   ]
+  },
+  {
+   "id": "ledger",
+   "team": "payments-platform",
+   "description": "Money movements, refunds and settlement",
+   "depends_on": []
+  },
+  {
+   "id": "auth",
+   "team": "identity",
+   "description": "Sign-in, MFA and token issuing",
+   "depends_on": [
+    "sessions",
+    "sms-notifications"
+   ]
+  },
+  {
+   "id": "sessions",
+   "team": "identity",
+   "description": "Session storage on Redis",
+   "depends_on": []
+  },
+  {
+   "id": "email-notifications",
+   "team": "messaging",
+   "description": "Transactional email such as receipts and password resets",
+   "depends_on": []
+  },
+  {
+   "id": "sms-notifications",
+   "team": "messaging",
+   "description": "SMS one-time codes and delivery alerts",
+   "depends_on": []
+  },
+  {
+   "id": "search",
+   "team": "search-discovery",
+   "description": "Product search, autocomplete and filters",
+   "depends_on": []
+  },
+  {
+   "id": "recommendations",
+   "team": "search-discovery",
+   "description": "Personalised product recommendations",
+   "depends_on": [
+    "sessions"
+   ]
+  },
+  {
+   "id": "inventory",
+   "team": "fulfilment",
+   "description": "Stock levels and reservations",
+   "depends_on": []
+  },
+  {
+   "id": "shipping",
+   "team": "fulfilment",
+   "description": "Shipping labels, returns and carrier tracking",
+   "depends_on": []
+  },
+  {
+   "id": "cdn-media",
+   "team": "edge-media",
+   "description": "Product images and static web assets on the CDN",
+   "depends_on": []
+  },
+  {
+   "id": "api-gateway",
+   "team": "edge-media",
+   "description": "Public and partner API entry point",
+   "depends_on": []
+  },
+  {
+   "id": "mobile-api",
+   "team": "mobile-platform",
+   "description": "Backend-for-frontend for the Android and iOS apps",
+   "depends_on": [
+    "api-gateway"
+   ]
+  }
+ ],
+ "runbooks": [
+  {
+   "id": "RB-01",
+   "title": "Bound retry time on an upstream client",
+   "use_when": "Timeouts, retry storms and latency spikes caused by unbounded client retries.",
+   "steps": [
+    "Restore the per-attempt deadline (800 ms) and a total retry budget.",
+    "Confirm connection-pool utilisation falls before re-enabling retries.",
+    "Re-enable retries with jittered exponential backoff.",
+    "Watch p99 latency for 30 minutes."
+   ]
+  },
+  {
+   "id": "RB-02",
+   "title": "Roll back a faulty release",
+   "use_when": "Errors, crashes or failed requests that start right after a deploy.",
+   "steps": [
+    "Confirm the error rate rose when the release went out.",
+    "Roll back to the previous version with the deploy tool.",
+    "Verify the error rate returns to baseline.",
+    "Open a fix-forward ticket for the release owner."
+   ]
+  },
+  {
+   "id": "RB-03",
+   "title": "Rotate an expired TLS certificate",
+   "use_when": "TLS handshake failures and x509 certificate expired errors.",
+   "steps": [
+    "Issue a new certificate from the internal CA.",
+    "Upload it to the secret store and restart the affected pods.",
+    "Verify the handshake with openssl s_client.",
+    "Add an expiry alarm 30 days before the new date."
+   ]
+  },
+  {
+   "id": "RB-04",
+   "title": "Relieve database connection-pool exhaustion",
+   "use_when": "Requests hang waiting for a database connection; pool exhausted or timed out.",
+   "steps": [
+    "Find leaked or long-held connections in the pool metrics.",
+    "Raise the pool size temporarily within the database max_connections.",
+    "Recycle pods one by one to release held connections.",
+    "Fix the leaking code path and restore the normal pool size."
+   ]
+  },
+  {
+   "id": "RB-05",
+   "title": "Drain and replay a dead-letter queue",
+   "use_when": "Events not processed, messages moved to the DLQ, schema or poison messages.",
+   "steps": [
+    "Inspect DLQ messages for the schema or parsing error.",
+    "Deploy a consumer fix, or skip messages that can never succeed.",
+    "Replay the DLQ in rate-limited batches.",
+    "Reconcile downstream counts against the source."
+   ]
+  },
+  {
+   "id": "RB-06",
+   "title": "Stop duplicate processing and reconcile",
+   "use_when": "Duplicate charges, refunds, emails or labels caused by redelivered or retried work.",
+   "steps": [
+    "Pause the consumer or job that is producing duplicates.",
+    "Restore business-key deduplication or idempotency keys.",
+    "Reconcile and reverse the duplicated records.",
+    "Resume and replay safely."
+   ]
+  },
+  {
+   "id": "RB-07",
+   "title": "Purge poisoned cache entries",
+   "use_when": "Wrong, stale or shared data served from an application or edge cache.",
+   "steps": [
+    "Identify the bad cache keys by prefix.",
+    "Purge them by bumping the key version.",
+    "Warm the cache from the source of truth.",
+    "Add validation before writes to the cache."
+   ]
+  },
+  {
+   "id": "RB-08",
+   "title": "Scale consumers to clear a queue backlog",
+   "use_when": "Consumer lag growing, messages delayed by minutes or hours.",
+   "steps": [
+    "Compare lag growth with the input rate.",
+    "Scale consumer replicas and partitions.",
+    "Check downstream rate limits before scaling further.",
+    "Scale back once lag is under one minute."
+   ]
+  },
+  {
+   "id": "RB-09",
+   "title": "Turn off a misbehaving feature flag",
+   "use_when": "A new feature fails for a cohort, region or app version.",
+   "steps": [
+    "Identify the flag in the flag service.",
+    "Disable it for every cohort.",
+    "Verify the affected flow works again.",
+    "Post the change in the incident channel."
+   ]
+  },
+  {
+   "id": "RB-10",
+   "title": "Fail over to the secondary messaging provider",
+   "use_when": "Email or SMS provider outage; provider returns 5xx and messages are not delivered.",
+   "steps": [
+    "Check the provider status page.",
+    "Shift routing weight to the secondary provider.",
+    "Resend messages that failed during the outage.",
+    "Shift back after the primary recovers."
+   ]
+  },
+  {
+   "id": "RB-11",
+   "title": "Rebuild the search index from snapshot",
+   "use_when": "Stale or missing search results; index refresh failures.",
+   "steps": [
+    "Pause incremental index updates.",
+    "Restore the latest good snapshot into a new index.",
+    "Reindex changes made since the snapshot.",
+    "Swap the search alias to the new index."
+   ]
+  },
+  {
+   "id": "RB-12",
+   "title": "Fix clock skew on nodes",
+   "use_when": "Tokens rejected as not yet valid or expired on some hosts only.",
+   "steps": [
+    "Check the time daemon on the affected nodes.",
+    "Re-enable NTP and force a sync.",
+    "Drain nodes whose skew is over one second.",
+    "Add a clock-skew alarm."
+   ]
+  },
+  {
+   "id": "RB-13",
+   "title": "Correct a rate-limit misconfiguration",
+   "use_when": "Unexpected 429 Too Many Requests for real traffic.",
+   "steps": [
+    "Compare the live limit with the intended value.",
+    "Roll back the rate-limit configuration.",
+    "Reset the limiter buckets.",
+    "Add validation for limit changes."
+   ]
+  },
+  {
+   "id": "RB-14",
+   "title": "Free disk space on stateful nodes",
+   "use_when": "Disk full, no space left on device, writes rejected or index read-only.",
+   "steps": [
+    "Find the files or logs driving disk growth.",
+    "Rotate and compress logs, or expand the volume.",
+    "Restart writers and clear read-only blocks.",
+    "Alert at 80% disk usage."
+   ]
+  },
+  {
+   "id": "RB-15",
+   "title": "Restore a bad configuration push",
+   "use_when": "Service fails to start after a config change; missing key or secret.",
+   "steps": [
+    "Diff the current and previous config versions.",
+    "Revert the config.",
+    "Restart the service and confirm readiness.",
+    "Add schema validation to the config pipeline."
+   ]
+  },
+  {
+   "id": "RB-16",
+   "title": "Mitigate a memory leak",
+   "use_when": "Out-of-memory kills, steady heap growth and periodic restarts.",
+   "steps": [
+    "Capture a heap dump from a growing instance.",
+    "Restart instances on a rolling schedule to buy time.",
+    "Roll back the change or cap the growing cache.",
+    "Fix the leak and remove the restart schedule."
+   ]
+  },
+  {
+   "id": "RB-17",
+   "title": "Recover from DNS resolution failures",
+   "use_when": "Could not resolve host, ENOTFOUND or intermittent lookup failures.",
+   "steps": [
+    "Check resolver and node-local DNS health.",
+    "Restart node-local DNS and flush caches.",
+    "Restore missing forwarders or records.",
+    "Fail over to the backup resolver if needed."
+   ]
+  },
+  {
+   "id": "RB-18",
+   "title": "Undo a locking schema migration",
+   "use_when": "Lock wait timeouts and blocked writes after a migration.",
+   "steps": [
+    "Find and kill the blocking migration session.",
+    "Roll back the migration.",
+    "Re-run it online in batches during off-peak hours.",
+    "Add a lock-timeout guard to migrations."
+   ]
+  },
+  {
+   "id": "RB-19",
+   "title": "Repair webhook signature verification",
+   "use_when": "Incoming webhooks rejected with signature mismatch; statuses stuck.",
+   "steps": [
+    "Compare the secret version at the provider with the secret store.",
+    "Deploy the correct signing secret.",
+    "Replay missed webhooks from the provider dashboard.",
+    "Alarm on the webhook rejection rate."
+   ]
+  },
+  {
+   "id": "RB-20",
+   "title": "Relieve hot-partition throttling",
+   "use_when": "DynamoDB ProvisionedThroughputExceeded on one partition key.",
+   "steps": [
+    "Identify the hot partition key.",
+    "Switch the table to on-demand capacity.",
+    "Shard the hot key with a suffix.",
+    "Backfill writes that failed."
+   ]
+  },
+  {
+   "id": "RB-21",
+   "title": "Invalidate stale CDN content",
+   "use_when": "Old images or web assets served from the CDN after a change.",
+   "steps": [
+    "Invalidate the affected paths.",
+    "Move to versioned asset URLs.",
+    "Lower the TTL on HTML.",
+    "Verify from several edge locations."
+   ]
+  },
+  {
+   "id": "RB-22",
+   "title": "Release a stuck scheduler lock",
+   "use_when": "A scheduled job did not run because a dead host still holds its lock.",
+   "steps": [
+    "Confirm the lock holder is gone.",
+    "Release the lock.",
+    "Trigger the job manually.",
+    "Give the lock a lease TTL."
+   ]
+  },
+  {
+   "id": "RB-23",
+   "title": "Relieve Redis memory pressure",
+   "use_when": "Redis at maxmemory, evictions or refused writes, sessions dropped.",
+   "steps": [
+    "Check maxmemory and the eviction policy.",
+    "Switch to volatile-lru and lower key TTLs.",
+    "Scale the Redis memory tier.",
+    "Expire or delete abandoned keys."
+   ]
+  }
+ ],
+ "changes": [
+  {
+   "id": "CHG-01",
+   "kind": "release",
+   "label": "pay-204",
+   "service": "payments-gateway",
+   "summary": "The gateway client lost its per-attempt deadline, so retries became unbounded.",
+   "date": "2026-03-14"
+  },
+  {
+   "id": "CHG-02",
+   "kind": "expiry",
+   "label": "acquirer client certificate",
+   "service": "payments-gateway",
+   "summary": "The client certificate for the acquirer connection expired at 00:00 UTC.",
+   "date": "2026-01-01"
+  },
+  {
+   "id": "CHG-03",
+   "kind": "release",
+   "label": "ledger-88",
+   "service": "ledger",
+   "summary": "The refund consumer stopped checking the business key before applying credits.",
+   "date": "2026-02-09"
+  },
+  {
+   "id": "CHG-04",
+   "kind": "infra",
+   "label": "node image 2026.04",
+   "service": "auth",
+   "summary": "The new node image shipped with NTP disabled and clocks drifted 40 seconds.",
+   "date": "2026-04-02"
+  },
+  {
+   "id": "CHG-05",
+   "kind": "traffic",
+   "label": "holiday sale traffic",
+   "service": "email-notifications",
+   "summary": "Holiday sale traffic was six times normal and email consumers were not scaled.",
+   "date": "2026-11-28"
+  },
+  {
+   "id": "CHG-06",
+   "kind": "release",
+   "label": "search-311",
+   "service": "search",
+   "summary": "A change to snapshot naming broke the incremental index refresh.",
+   "date": "2026-05-19"
+  },
+  {
+   "id": "CHG-07",
+   "kind": "release",
+   "label": "cart-57",
+   "service": "cart",
+   "summary": "The guest cookie was set to SameSite=Strict, so it is not sent on the login redirect.",
+   "date": "2026-06-03"
+  },
+  {
+   "id": "CHG-08",
+   "kind": "config",
+   "label": "cfg-api-19",
+   "service": "api-gateway",
+   "summary": "The partner rate limit was pushed as 10 requests per second instead of 100.",
+   "date": "2026-02-21"
+  },
+  {
+   "id": "CHG-09",
+   "kind": "release",
+   "label": "media-12",
+   "service": "cdn-media",
+   "summary": "Image TTL was raised to 24 hours without versioned image URLs.",
+   "date": "2026-07-11"
+  },
+  {
+   "id": "CHG-10",
+   "kind": "release",
+   "label": "inv-140",
+   "service": "inventory",
+   "summary": "A schema migration added a column with a table lock on stock_levels during peak.",
+   "date": "2026-09-09"
+  },
+  {
+   "id": "CHG-11",
+   "kind": "infra",
+   "label": "host-7 crash",
+   "service": "shipping",
+   "summary": "host-7 crashed mid-run and never released the scheduler lock.",
+   "date": "2026-03-30"
+  },
+  {
+   "id": "CHG-12",
+   "kind": "release",
+   "label": "mapi-77",
+   "service": "mobile-api",
+   "summary": "The badge field was removed from the feed response.",
+   "date": "2026-08-15"
+  },
+  {
+   "id": "CHG-13",
+   "kind": "provider",
+   "label": "primary SMS vendor outage",
+   "service": "sms-notifications",
+   "summary": "The primary SMS vendor had a regional outage.",
+   "date": "2026-10-04"
+  },
+  {
+   "id": "CHG-14",
+   "kind": "release",
+   "label": "recs-203",
+   "service": "recommendations",
+   "summary": "An in-process embedding cache was added with no eviction.",
+   "date": "2026-04-22"
+  },
+  {
+   "id": "CHG-15",
+   "kind": "config",
+   "label": "webhook secret rotation",
+   "service": "payments-gateway",
+   "summary": "The webhook signing secret was rotated at the provider but not in the secret store.",
+   "date": "2026-05-27"
+  },
+  {
+   "id": "CHG-16",
+   "kind": "release",
+   "label": "sessions-31",
+   "service": "sessions",
+   "summary": "Session TTL was raised from 1 day to 30 days.",
+   "date": "2026-06-18"
+  },
+  {
+   "id": "CHG-17",
+   "kind": "release",
+   "label": "checkout-402",
+   "service": "checkout",
+   "summary": "A new order-audit code path opens a connection and does not close it on error.",
+   "date": "2026-07-02"
+  },
+  {
+   "id": "CHG-18",
+   "kind": "release",
+   "label": "pay-210",
+   "service": "payments-gateway",
+   "summary": "The gateway added fx_rate to events before the ledger consumer understood it.",
+   "date": "2026-08-03"
+  },
+  {
+   "id": "CHG-19",
+   "kind": "config",
+   "label": "cfg-auth-7",
+   "service": "auth",
+   "summary": "The config pointed to a signing key that was never created.",
+   "date": "2026-09-21"
+  },
+  {
+   "id": "CHG-20",
+   "kind": "provider",
+   "label": "primary email provider outage",
+   "service": "email-notifications",
+   "summary": "The primary email provider had an outage.",
+   "date": "2026-10-12"
+  },
+  {
+   "id": "CHG-21",
+   "kind": "infra",
+   "label": "node-local DNS crash",
+   "service": "search",
+   "summary": "Node-local DNS crashed on half of the indexer nodes.",
+   "date": "2026-02-14"
+  },
+  {
+   "id": "CHG-22",
+   "kind": "traffic",
+   "label": "viral product launch",
+   "service": "inventory",
+   "summary": "A viral product launch concentrated writes on one partition key.",
+   "date": "2026-11-03"
+  },
+  {
+   "id": "CHG-23",
+   "kind": "config",
+   "label": "carrier secret rotation",
+   "service": "shipping",
+   "summary": "The carrier rotated its signing secret and we kept the old one.",
+   "date": "2026-01-19"
+  },
+  {
+   "id": "CHG-24",
+   "kind": "traffic",
+   "label": "thumbnail cache growth",
+   "service": "cdn-media",
+   "summary": "The thumbnail cache on the origin filled the disk.",
+   "date": "2026-03-08"
+  },
+  {
+   "id": "CHG-25",
+   "kind": "release",
+   "label": "gw-88",
+   "service": "api-gateway",
+   "summary": "A route table change sent traffic to a retired upstream.",
+   "date": "2026-04-16"
+  },
+  {
+   "id": "CHG-26",
+   "kind": "config",
+   "label": "flag order_history_v2",
+   "service": "mobile-api",
+   "summary": "The order_history_v2 flag was enabled for iOS before the backend migration finished.",
+   "date": "2026-05-05"
+  },
+  {
+   "id": "CHG-27",
+   "kind": "release",
+   "label": "recs-207",
+   "service": "recommendations",
+   "summary": "The cache key dropped the user segment.",
+   "date": "2026-06-25"
+  },
+  {
+   "id": "CHG-28",
+   "kind": "release",
+   "label": "pricing-55",
+   "service": "checkout",
+   "summary": "The promo cache was warmed from a stale snapshot, so new codes were missing.",
+   "date": "2026-07-20"
+  },
+  {
+   "id": "CHG-29",
+   "kind": "release",
+   "label": "pay-215",
+   "service": "payments-gateway",
+   "summary": "The retry path stopped sending the idempotency key to the acquirer.",
+   "date": "2026-08-27"
+  },
+  {
+   "id": "CHG-30",
+   "kind": "traffic",
+   "label": "bot traffic",
+   "service": "sessions",
+   "summary": "Bot traffic created millions of anonymous sessions.",
+   "date": "2026-09-14"
+  },
+  {
+   "id": "CHG-31",
+   "kind": "release",
+   "label": "mail-40",
+   "service": "email-notifications",
+   "summary": "The sent-message dedup table was disabled to cut database load.",
+   "date": "2026-10-22"
+  },
+  {
+   "id": "CHG-32",
+   "kind": "traffic",
+   "label": "carrier batch dump",
+   "service": "sms-notifications",
+   "summary": "A carrier sent a full day of tracking updates at once.",
+   "date": "2026-11-11"
+  },
+  {
+   "id": "CHG-33",
+   "kind": "release",
+   "label": "search-318",
+   "service": "search",
+   "summary": "The autocomplete client retry policy lost its total timeout.",
+   "date": "2026-12-01"
+  },
+  {
+   "id": "CHG-34",
+   "kind": "release",
+   "label": "wms-9",
+   "service": "inventory",
+   "summary": "The warehouse system started sending warehouse_id as a string.",
+   "date": "2026-01-27"
+  },
+  {
+   "id": "CHG-35",
+   "kind": "infra",
+   "label": "resolver forwarder change",
+   "service": "shipping",
+   "summary": "A corporate resolver change dropped the forwarder for the carrier's domain.",
+   "date": "2026-02-25"
+  },
+  {
+   "id": "CHG-36",
+   "kind": "release",
+   "label": "web-501",
+   "service": "cdn-media",
+   "summary": "HTML was cached for an hour on the CDN while bundle names changed.",
+   "date": "2026-04-07"
+  },
+  {
+   "id": "CHG-37",
+   "kind": "expiry",
+   "label": "edge intermediate certificate",
+   "service": "api-gateway",
+   "summary": "The intermediate certificate in the edge chain expired.",
+   "date": "2026-05-13"
+  },
+  {
+   "id": "CHG-38",
+   "kind": "release",
+   "label": "mapi-81",
+   "service": "mobile-api",
+   "summary": "A new personalisation query holds connections during remote calls.",
+   "date": "2026-06-09"
+  },
+  {
+   "id": "CHG-39",
+   "kind": "release",
+   "label": "ledger-92",
+   "service": "ledger",
+   "summary": "An index was added with a blocking ALTER during business hours.",
+   "date": "2026-07-29"
+  },
+  {
+   "id": "CHG-40",
+   "kind": "config",
+   "label": "cfg-auth-9",
+   "service": "auth",
+   "summary": "The login rate limit was lowered to 5 per minute per IP, which hits shared office NATs.",
+   "date": "2026-08-19"
+  },
+  {
+   "id": "CHG-41",
+   "kind": "infra",
+   "label": "worker-3 termination",
+   "service": "recommendations",
+   "summary": "worker-3 was terminated during the job and kept the lock.",
+   "date": "2026-09-30"
+  },
+  {
+   "id": "CHG-42",
+   "kind": "config",
+   "label": "cfg-cart-12",
+   "service": "cart",
+   "summary": "A config refactor dropped pricing.endpoint.",
+   "date": "2026-10-28"
+  },
+  {
+   "id": "CHG-43",
+   "kind": "config",
+   "label": "flag address_autocomplete",
+   "service": "checkout",
+   "summary": "The address_autocomplete flag was enabled for all regions.",
+   "date": "2026-11-19"
+  },
+  {
+   "id": "CHG-44",
+   "kind": "traffic",
+   "label": "debug logging left on",
+   "service": "search",
+   "summary": "Debug logging left on after an investigation filled the disks.",
+   "date": "2026-12-08"
+  },
+  {
+   "id": "CHG-45",
+   "kind": "release",
+   "label": "pay-221",
+   "service": "payments-gateway",
+   "summary": "Response logging kept full bodies in memory.",
+   "date": "2026-01-08"
+  },
+  {
+   "id": "CHG-46",
+   "kind": "traffic",
+   "label": "campaign send",
+   "service": "email-notifications",
+   "summary": "The campaign used one partition key for every send.",
+   "date": "2026-02-02"
+  },
+  {
+   "id": "CHG-47",
+   "kind": "infra",
+   "label": "broken time daemon",
+   "service": "sessions",
+   "summary": "Pods were scheduled onto hosts with a broken time daemon.",
+   "date": "2026-03-23"
+  },
+  {
+   "id": "CHG-48",
+   "kind": "release",
+   "label": "gw-91",
+   "service": "api-gateway",
+   "summary": "An edge cache rule was added for /v2/catalogue without varying on auth.",
+   "date": "2026-04-28"
+  },
+  {
+   "id": "CHG-49",
+   "kind": "release",
+   "label": "ship-63",
+   "service": "shipping",
+   "summary": "A retry wrapper was added around label creation without an idempotency key.",
+   "date": "2026-06-30"
+  },
+  {
+   "id": "CHG-50",
+   "kind": "release",
+   "label": "mapi-85",
+   "service": "mobile-api",
+   "summary": "The profile client retries with no backoff or deadline.",
+   "date": "2026-08-08"
+  }
+ ],
+ "incidents": [
+  {
+   "id": "INC-01",
+   "title": "Checkout payments timeout",
+   "service": "checkout",
+   "severity": "SEV1",
+   "date": "2026-03-14",
+   "symptoms": "Customers wait about 30 seconds after pressing Pay now and then see an error page. p99 latency on /checkout/pay rose from 0.9 s to 31 s and gateway connection pools sit at 100%.",
+   "error": "upstream request timeout after 30000ms",
+   "change": "CHG-01",
+   "runbook": "RB-01"
+  },
+  {
+   "id": "INC-02",
+   "title": "Card authorisations fail with handshake errors",
+   "service": "payments-gateway",
+   "severity": "SEV1",
+   "date": "2026-01-01",
+   "symptoms": "Every card authorisation to the primary acquirer fails within 50 ms. Gateway logs show TLS handshake failures.",
+   "error": "x509: certificate has expired or is not yet valid",
+   "change": "CHG-02",
+   "runbook": "RB-03"
+  },
+  {
+   "id": "INC-03",
+   "title": "Duplicate refunds credited",
+   "service": "ledger",
+   "severity": "SEV2",
+   "date": "2026-02-09",
+   "symptoms": "A redelivered refund event caused a second credit on 140 orders. Finance flagged refunds paid twice.",
+   "error": "refund applied: dedup check skipped",
+   "change": "CHG-03",
+   "runbook": "RB-06"
+  },
+  {
+   "id": "INC-04",
+   "title": "Login verification failures after MFA",
+   "service": "auth",
+   "severity": "SEV2",
+   "date": "2026-04-02",
+   "symptoms": "About 20% of sign-ins fail right after the MFA step, only when served by two new nodes.",
+   "error": "token not yet valid (nbf in the future)",
+   "change": "CHG-04",
+   "runbook": "RB-12"
+  },
+  {
+   "id": "INC-05",
+   "title": "Email receipts delayed",
+   "service": "email-notifications",
+   "severity": "SEV2",
+   "date": "2026-11-28",
+   "symptoms": "Order confirmation emails arrive 3 to 5 hours late. The email-send queue holds 2.1 million messages.",
+   "error": "consumer lag 2104332",
+   "change": "CHG-05",
+   "runbook": "RB-08"
+  },
+  {
+   "id": "INC-06",
+   "title": "Search shows yesterday's prices",
+   "service": "search",
+   "severity": "SEV3",
+   "date": "2026-05-19",
+   "symptoms": "Search results list old prices while product pages are correct. Incremental index refresh has failed since 01:10.",
+   "error": "index refresh failed: snapshot generation mismatch",
+   "change": "CHG-06",
+   "runbook": "RB-11"
+  },
+  {
+   "id": "INC-07",
+   "title": "Guest cart lost after sign-in",
+   "service": "cart",
+   "severity": "SEV2",
+   "date": "2026-06-03",
+   "symptoms": "Items added before signing in vanish after login. Merge job logs show the guest session cookie missing.",
+   "error": "merge skipped: guest session cookie not present",
+   "change": "CHG-07",
+   "runbook": "RB-02"
+  },
+  {
+   "id": "INC-08",
+   "title": "Partner API returns 429",
+   "service": "api-gateway",
+   "severity": "SEV2",
+   "date": "2026-02-21",
+   "symptoms": "Partners receive 429 Too Many Requests at about 10% of their normal traffic.",
+   "error": "rate limit exceeded: bucket=partner-default",
+   "change": "CHG-08",
+   "runbook": "RB-13"
+  },
+  {
+   "id": "INC-09",
+   "title": "Old product photos still shown",
+   "service": "cdn-media",
+   "severity": "SEV3",
+   "date": "2026-07-11",
+   "symptoms": "After a catalogue photo refresh most shoppers still see the old images for a day.",
+   "error": "X-Cache: HIT, Age: 86400",
+   "change": "CHG-09",
+   "runbook": "RB-21"
+  },
+  {
+   "id": "INC-10",
+   "title": "Stock counts go negative during flash sale",
+   "service": "inventory",
+   "severity": "SEV1",
+   "date": "2026-09-09",
+   "symptoms": "Flash-sale items were oversold. Reservation writes time out and retry.",
+   "error": "Lock wait timeout exceeded; try restarting transaction",
+   "change": "CHG-10",
+   "runbook": "RB-18"
+  },
+  {
+   "id": "INC-11",
+   "title": "Shipping labels not generated",
+   "service": "shipping",
+   "severity": "SEV2",
+   "date": "2026-03-30",
+   "symptoms": "No labels have been created since 02:00. The nightly label batch never started.",
+   "error": "job already running: lock held by host-7",
+   "change": "CHG-11",
+   "runbook": "RB-22"
+  },
+  {
+   "id": "INC-12",
+   "title": "Android app crashes on home feed",
+   "service": "mobile-api",
+   "severity": "SEV1",
+   "date": "2026-08-15",
+   "symptoms": "The Android crash rate jumped to 9% on app open. Crash reports point at the feed card binding a missing field.",
+   "error": "NullPointerException at FeedCard.bind (badge)",
+   "change": "CHG-12",
+   "runbook": "RB-02"
+  },
+  {
+   "id": "INC-13",
+   "title": "One-time codes not delivered",
+   "service": "sms-notifications",
+   "severity": "SEV1",
+   "date": "2026-10-04",
+   "symptoms": "Users do not receive SMS login codes. The primary SMS provider returns 503 for every send.",
+   "error": "provider responded 503 Service Unavailable",
+   "change": "CHG-13",
+   "runbook": "RB-10"
+  },
+  {
+   "id": "INC-14",
+   "title": "Recommendation pods restart every 40 minutes",
+   "service": "recommendations",
+   "severity": "SEV3",
+   "date": "2026-04-22",
+   "symptoms": "Recommendation pods are OOM-killed in a cycle while heap usage grows steadily.",
+   "error": "java.lang.OutOfMemoryError: Java heap space",
+   "change": "CHG-14",
+   "runbook": "RB-16"
+  },
+  {
+   "id": "INC-15",
+   "title": "Payment statuses stuck pending",
+   "service": "payments-gateway",
+   "severity": "SEV2",
+   "date": "2026-05-27",
+   "symptoms": "Orders stay in payment pending because callbacks from the payment provider are rejected.",
+   "error": "webhook rejected: signature mismatch",
+   "change": "CHG-15",
+   "runbook": "RB-19"
+  },
+  {
+   "id": "INC-16",
+   "title": "Users signed out at random",
+   "service": "sessions",
+   "severity": "SEV2",
+   "date": "2026-06-18",
+   "symptoms": "Shoppers are logged out mid-session. Redis reports memory at maxmemory and refuses writes.",
+   "error": "OOM command not allowed when used memory > 'maxmemory'",
+   "change": "CHG-16",
+   "runbook": "RB-23"
+  },
+  {
+   "id": "INC-17",
+   "title": "Checkout requests hang waiting for the database",
+   "service": "checkout",
+   "severity": "SEV2",
+   "date": "2026-07-02",
+   "symptoms": "Order placement hangs and then fails. The checkout database connection pool is exhausted.",
+   "error": "Timeout waiting for connection from pool (max=50)",
+   "change": "CHG-17",
+   "runbook": "RB-04"
+  },
+  {
+   "id": "INC-18",
+   "title": "Settlement report missing transactions",
+   "service": "ledger",
+   "severity": "SEV2",
+   "date": "2026-08-03",
+   "symptoms": "The daily settlement file is short by thousands of transactions while events pile up in the dead-letter queue.",
+   "error": "moved to DLQ: unknown field 'fx_rate'",
+   "change": "CHG-18",
+   "runbook": "RB-05"
+  },
+  {
+   "id": "INC-19",
+   "title": "Sign-in down after config push",
+   "service": "auth",
+   "severity": "SEV1",
+   "date": "2026-09-21",
+   "symptoms": "All sign-ins fail and auth pods crash-loop on start.",
+   "error": "secret not found: jwt-signing-key-v2",
+   "change": "CHG-19",
+   "runbook": "RB-15"
+  },
+  {
+   "id": "INC-20",
+   "title": "Password reset emails not sent",
+   "service": "email-notifications",
+   "severity": "SEV2",
+   "date": "2026-10-12",
+   "symptoms": "Password reset emails fail because the email provider returns 503 for every request.",
+   "error": "provider API 503 Service Unavailable",
+   "change": "CHG-20",
+   "runbook": "RB-10"
+  },
+  {
+   "id": "INC-21",
+   "title": "New products missing from search",
+   "service": "search",
+   "severity": "SEV2",
+   "date": "2026-02-14",
+   "symptoms": "Products added today do not appear in search. Index writer lookups of the cluster hostname fail intermittently.",
+   "error": "could not resolve host search-cluster.internal",
+   "change": "CHG-21",
+   "runbook": "RB-17"
+  },
+  {
+   "id": "INC-22",
+   "title": "Stock reservations throttled for one product",
+   "service": "inventory",
+   "severity": "SEV2",
+   "date": "2026-11-03",
+   "symptoms": "Reservations for one bestselling product fail while DynamoDB throttles writes on a single key.",
+   "error": "ProvisionedThroughputExceededException",
+   "change": "CHG-22",
+   "runbook": "RB-20"
+  },
+  {
+   "id": "INC-23",
+   "title": "Carrier tracking updates missing",
+   "service": "shipping",
+   "severity": "SEV3",
+   "date": "2026-01-19",
+   "symptoms": "Tracking pages stopped updating because carrier webhooks are rejected.",
+   "error": "webhook rejected: signature mismatch (carrier)",
+   "change": "CHG-23",
+   "runbook": "RB-19"
+  },
+  {
+   "id": "INC-24",
+   "title": "Image uploads fail",
+   "service": "cdn-media",
+   "severity": "SEV2",
+   "date": "2026-03-08",
+   "symptoms": "Sellers cannot upload product images and the media origin returns 500.",
+   "error": "No space left on device",
+   "change": "CHG-24",
+   "runbook": "RB-14"
+  },
+  {
+   "id": "INC-25",
+   "title": "Public API 5xx after deploy",
+   "service": "api-gateway",
+   "severity": "SEV1",
+   "date": "2026-04-16",
+   "symptoms": "The public API error rate went to 35% immediately after a gateway deploy.",
+   "error": "502 Bad Gateway: no healthy upstream",
+   "change": "CHG-25",
+   "runbook": "RB-02"
+  },
+  {
+   "id": "INC-26",
+   "title": "iOS users see empty order history",
+   "service": "mobile-api",
+   "severity": "SEV2",
+   "date": "2026-05-05",
+   "symptoms": "The order history screen is empty for iOS users on app version 6.2 only.",
+   "error": "flag order_history_v2 returned empty list",
+   "change": "CHG-26",
+   "runbook": "RB-09"
+  },
+  {
+   "id": "INC-27",
+   "title": "Same recommendations shown to everyone",
+   "service": "recommendations",
+   "severity": "SEV3",
+   "date": "2026-06-25",
+   "symptoms": "Every shopper sees the same trending tiles because personalised results were cached under a shared key.",
+   "error": "cache key missing user segment",
+   "change": "CHG-27",
+   "runbook": "RB-07"
+  },
+  {
+   "id": "INC-28",
+   "title": "Promo codes rejected at checkout",
+   "service": "checkout",
+   "severity": "SEV2",
+   "date": "2026-07-20",
+   "symptoms": "Valid promo codes are rejected after a pricing deploy, only for codes created this week.",
+   "error": "promo not found in pricing cache",
+   "change": "CHG-28",
+   "runbook": "RB-07"
+  },
+  {
+   "id": "INC-29",
+   "title": "Duplicate card charges",
+   "service": "payments-gateway",
+   "severity": "SEV1",
+   "date": "2026-08-27",
+   "symptoms": "Some customers were charged twice for one order after client retries.",
+   "error": "idempotency key not sent on retry",
+   "change": "CHG-29",
+   "runbook": "RB-06"
+  },
+  {
+   "id": "INC-30",
+   "title": "Session store latency spikes",
+   "service": "sessions",
+   "severity": "SEV3",
+   "date": "2026-09-14",
+   "symptoms": "Every few minutes session reads take 2 seconds. Redis memory is at 98% and evictions spike.",
+   "error": "evicted_keys rising, used_memory 98%",
+   "change": "CHG-30",
+   "runbook": "RB-23"
+  },
+  {
+   "id": "INC-31",
+   "title": "Customers receive the same email twice",
+   "service": "email-notifications",
+   "severity": "SEV3",
+   "date": "2026-10-22",
+   "symptoms": "Shipping notification emails are sent twice after the consumer redelivered messages during a rebalance.",
+   "error": "message redelivered after rebalance; no dedup",
+   "change": "CHG-31",
+   "runbook": "RB-06"
+  },
+  {
+   "id": "INC-32",
+   "title": "Delivery alerts delayed",
+   "service": "sms-notifications",
+   "severity": "SEV3",
+   "date": "2026-11-11",
+   "symptoms": "Out-for-delivery SMS arrive hours late while SMS queue lag keeps climbing.",
+   "error": "consumer lag 480000",
+   "change": "CHG-32",
+   "runbook": "RB-08"
+  },
+  {
+   "id": "INC-33",
+   "title": "Autocomplete latency spike from retries",
+   "service": "search",
+   "severity": "SEV2",
+   "date": "2026-12-01",
+   "symptoms": "Autocomplete p99 went to 8 seconds because the search client retries every failed shard call without a deadline.",
+   "error": "retry storm: 12 attempts per request",
+   "change": "CHG-33",
+   "runbook": "RB-01"
+  },
+  {
+   "id": "INC-34",
+   "title": "Warehouse stock updates not applied",
+   "service": "inventory",
+   "severity": "SEV3",
+   "date": "2026-01-27",
+   "symptoms": "Warehouse stock updates are not applied and messages land in the DLQ with schema errors.",
+   "error": "moved to DLQ: cannot parse warehouse_id",
+   "change": "CHG-34",
+   "runbook": "RB-05"
+  },
+  {
+   "id": "INC-35",
+   "title": "Carrier API calls fail to resolve",
+   "service": "shipping",
+   "severity": "SEV2",
+   "date": "2026-02-25",
+   "symptoms": "Label requests fail with name resolution errors when calling the carrier API.",
+   "error": "getaddrinfo ENOTFOUND api.carrier.example",
+   "change": "CHG-35",
+   "runbook": "RB-17"
+  },
+  {
+   "id": "INC-36",
+   "title": "Checkout page loads old JavaScript",
+   "service": "cdn-media",
+   "severity": "SEV3",
+   "date": "2026-04-07",
+   "symptoms": "After a frontend release some browsers load the old checkout bundle and buttons break.",
+   "error": "ChunkLoadError: Loading chunk 312 failed",
+   "change": "CHG-36",
+   "runbook": "RB-21"
+  },
+  {
+   "id": "INC-37",
+   "title": "Older Android devices cannot connect",
+   "service": "api-gateway",
+   "severity": "SEV2",
+   "date": "2026-05-13",
+   "symptoms": "Older Android devices fail to connect because the TLS handshake fails at the edge.",
+   "error": "SSL handshake failed: intermediate certificate expired",
+   "change": "CHG-37",
+   "runbook": "RB-03"
+  },
+  {
+   "id": "INC-38",
+   "title": "Mobile API slow after release",
+   "service": "mobile-api",
+   "severity": "SEV2",
+   "date": "2026-06-09",
+   "symptoms": "Mobile home screen API p99 rose to 6 seconds with connection pool waits after a release.",
+   "error": "HikariPool-1 - Connection is not available, request timed out after 30000ms",
+   "change": "CHG-38",
+   "runbook": "RB-04"
+  },
+  {
+   "id": "INC-39",
+   "title": "Ledger writes blocked by migration",
+   "service": "ledger",
+   "severity": "SEV2",
+   "date": "2026-07-29",
+   "symptoms": "Refunds and captures fail to post and the ledger database shows lock waits.",
+   "error": "Lock wait timeout exceeded on ledger_entries",
+   "change": "CHG-39",
+   "runbook": "RB-18"
+  },
+  {
+   "id": "INC-40",
+   "title": "Login page returns 429",
+   "service": "auth",
+   "severity": "SEV2",
+   "date": "2026-08-19",
+   "symptoms": "Real users get 429 on the login page during a marketing push.",
+   "error": "rate limit exceeded: bucket=login-ip",
+   "change": "CHG-40",
+   "runbook": "RB-13"
+  },
+  {
+   "id": "INC-41",
+   "title": "Nightly model refresh did not run",
+   "service": "recommendations",
+   "severity": "SEV3",
+   "date": "2026-09-30",
+   "symptoms": "Recommendations come from a stale model because the nightly refresh job was skipped.",
+   "error": "job already running: lock held by worker-3",
+   "change": "CHG-41",
+   "runbook": "RB-22"
+  },
+  {
+   "id": "INC-42",
+   "title": "Cart service down after config change",
+   "service": "cart",
+   "severity": "SEV2",
+   "date": "2026-10-28",
+   "symptoms": "Cart pods fail readiness after a config change that removed the pricing endpoint setting.",
+   "error": "config key pricing.endpoint is required",
+   "change": "CHG-42",
+   "runbook": "RB-15"
+  },
+  {
+   "id": "INC-43",
+   "title": "Address autocomplete breaks checkout",
+   "service": "checkout",
+   "severity": "SEV2",
+   "date": "2026-11-19",
+   "symptoms": "The new address autocomplete widget throws errors for UK postcodes and blocks checkout for UK shoppers.",
+   "error": "AddressLookupError: unsupported postcode format",
+   "change": "CHG-43",
+   "runbook": "RB-09"
+  },
+  {
+   "id": "INC-44",
+   "title": "Search cluster disk full",
+   "service": "search",
+   "severity": "SEV3",
+   "date": "2026-12-08",
+   "symptoms": "Index writes are rejected and search nodes are at 100% disk with the flood-stage watermark.",
+   "error": "flood stage disk watermark exceeded; index read-only",
+   "change": "CHG-44",
+   "runbook": "RB-14"
+  },
+  {
+   "id": "INC-45",
+   "title": "Gateway memory grows until restart",
+   "service": "payments-gateway",
+   "severity": "SEV2",
+   "date": "2026-01-08",
+   "symptoms": "Gateway instances restart every few hours with OOM. Heap dumps show retained HTTP response bodies.",
+   "error": "OOMKilled",
+   "change": "CHG-45",
+   "runbook": "RB-16"
+  },
+  {
+   "id": "INC-46",
+   "title": "Marketing emails throttled",
+   "service": "email-notifications",
+   "severity": "SEV3",
+   "date": "2026-02-02",
+   "symptoms": "A bulk campaign stalls because writes to the send-log table are throttled on one partition.",
+   "error": "ProvisionedThroughputExceededException on send_log",
+   "change": "CHG-46",
+   "runbook": "RB-20"
+  },
+  {
+   "id": "INC-47",
+   "title": "Session tokens rejected on some pods",
+   "service": "sessions",
+   "severity": "SEV2",
+   "date": "2026-03-23",
+   "symptoms": "Valid sessions are rejected on three pods only, whose clocks are 90 seconds behind.",
+   "error": "session token expired (exp in the past)",
+   "change": "CHG-47",
+   "runbook": "RB-12"
+  },
+  {
+   "id": "INC-48",
+   "title": "Wrong API responses served from edge cache",
+   "service": "api-gateway",
+   "severity": "SEV3",
+   "date": "2026-04-28",
+   "symptoms": "The partner API returned another partner's catalogue for a few minutes because responses were cached without the auth header in the key.",
+   "error": "cache key excludes Authorization",
+   "change": "CHG-48",
+   "runbook": "RB-07"
+  },
+  {
+   "id": "INC-49",
+   "title": "Return labels created twice",
+   "service": "shipping",
+   "severity": "SEV2",
+   "date": "2026-06-30",
+   "symptoms": "Customers get two return labels and the carrier bills us twice because the job retried without idempotency.",
+   "error": "duplicate label for return RMA-55102",
+   "change": "CHG-49",
+   "runbook": "RB-06"
+  },
+  {
+   "id": "INC-50",
+   "title": "Push campaign overwhelms mobile API",
+   "service": "mobile-api",
+   "severity": "SEV2",
+   "date": "2026-08-08",
+   "symptoms": "After a push campaign, mobile API latency spikes and calls to the profile service time out under unbounded retries.",
+   "error": "retry budget exhausted: profile-service",
+   "change": "CHG-50",
+   "runbook": "RB-01"
+  }
+ ]
+}

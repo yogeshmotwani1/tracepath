@@ -1,0 +1,51 @@
+# Two microservices connected through Redis Streams.
+#   docker compose up --build
+#   curl -s localhost:8002/ask -H 'content-type: application/json' \
+#        -d '{"question": "checkout payments are timing out"}'
+# With open-source LLM answers (Ollama serving Qwen2.5-1.5B-Instruct):
+#   TRACEPATH_ANSWERER=llm docker compose --profile llm up --build
+#   docker compose exec ollama ollama pull qwen2.5:1.5b
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  ingest:
+    build: .
+    command: python -m services.ingest_service
+    environment:
+      TRACEPATH_BUS: redis
+      TRACEPATH_REDIS: redis://redis:6379/0
+      TRACEPATH_INGEST_DB: /var/lib/tracepath/ingest.db
+    volumes: ["ingest-data:/var/lib/tracepath"]
+    ports: ["8001:8001"]
+    depends_on: {redis: {condition: service_healthy}}
+
+  search:
+    build: .
+    command: python -m services.search_service
+    hostname: search-1          # stable consumer name in the Redis consumer group
+    environment:
+      TRACEPATH_BUS: redis
+      TRACEPATH_REDIS: redis://redis:6379/0
+      TRACEPATH_ANSWERER: ${TRACEPATH_ANSWERER:-extractive}
+      TRACEPATH_LLM_URL: ${TRACEPATH_LLM_URL:-http://ollama:11434/v1}
+      TRACEPATH_LLM_MODEL: ${TRACEPATH_LLM_MODEL:-qwen2.5:1.5b}
+    ports: ["8002:8002"]
+    depends_on: {redis: {condition: service_healthy}}
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    volumes: ["ollama-data:/root/.ollama"]
+    ports: ["11434:11434"]
+
+volumes:
+  redis-data:
+  ingest-data:
+  ollama-data:

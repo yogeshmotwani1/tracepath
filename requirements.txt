@@ -1,0 +1,7 @@
+flask>=3.0
+numpy>=1.26
+onnxruntime>=1.17   # MiniLM embeddings for hybrid search
+# Tests
+pytest>=8
+# Services also need a Redis server (redis-server, or the redis service in docker-compose.yml).
+# For open-source LLM answers run any OpenAI-compatible server, for example Ollama.

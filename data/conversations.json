@@ -1,0 +1,170 @@
+[
+ {
+  "id": "T-01",
+  "turns": [
+   {
+    "question": "people hitting pay are stuck on a spinner for half a minute and then it errors",
+    "incident": "INC-01"
+   },
+   {
+    "question": "What caused it?",
+    "incident": "INC-01"
+   },
+   {
+    "question": "Who should we page?",
+    "incident": "INC-01"
+   },
+   {
+    "question": "How do we recover?",
+    "incident": "INC-01"
+   }
+  ]
+ },
+ {
+  "id": "T-02",
+  "turns": [
+   {
+    "question": "customers say their order confirmation mail shows up hours later",
+    "incident": "INC-05"
+   },
+   {
+    "question": "which service is it?",
+    "incident": "INC-05"
+   },
+   {
+    "question": "separately, the android app dies as soon as you open it. why?",
+    "incident": "INC-12"
+   },
+   {
+    "question": "who owns that?",
+    "incident": "INC-12"
+   }
+  ]
+ },
+ {
+  "id": "T-03",
+  "turns": [
+   {
+    "question": "some customers got their money back twice",
+    "incident": "INC-03"
+   },
+   {
+    "question": "what changed?",
+    "incident": "INC-03"
+   },
+   {
+    "question": "how do we fix it?",
+    "incident": "INC-03"
+   }
+  ]
+ },
+ {
+  "id": "T-04",
+  "turns": [
+   {
+    "question": "nobody can log in at all and the auth containers keep restarting",
+    "incident": "INC-19"
+   },
+   {
+    "question": "what's the root cause?",
+    "incident": "INC-19"
+   },
+   {
+    "question": "which team do I page?",
+    "incident": "INC-19"
+   },
+   {
+    "question": "ok and now forgot-password mails aren't going out either",
+    "incident": "INC-20"
+   },
+   {
+    "question": "what should we do about it?",
+    "incident": "INC-20"
+   }
+  ]
+ },
+ {
+  "id": "T-05",
+  "turns": [
+   {
+    "question": "the search index went read only and the disks are maxed out",
+    "incident": "INC-44"
+   },
+   {
+    "question": "who owns it?",
+    "incident": "INC-44"
+   },
+   {
+    "question": "steps to recover?",
+    "incident": "INC-44"
+   }
+  ]
+ },
+ {
+  "id": "T-06",
+  "turns": [
+   {
+    "question": "valid sessions say expired, but only on a few pods",
+    "incident": "INC-47"
+   },
+   {
+    "question": "what caused this?",
+    "incident": "INC-47"
+   },
+   {
+    "question": "different issue: partners are being throttled even though their traffic is low",
+    "incident": "INC-08"
+   },
+   {
+    "question": "how do we recover?",
+    "incident": "INC-08"
+   },
+   {
+    "question": "who should be paged?",
+    "incident": "INC-08"
+   }
+  ]
+ },
+ {
+  "id": "T-07",
+  "turns": [
+   {
+    "question": "returns create two labels and we pay the carrier twice",
+    "incident": "INC-49"
+   },
+   {
+    "question": "what changed?",
+    "incident": "INC-49"
+   },
+   {
+    "question": "who owns it?",
+    "incident": "INC-49"
+   }
+  ]
+ },
+ {
+  "id": "T-08",
+  "turns": [
+   {
+    "question": "typeahead suggestions take forever with tons of retries per request",
+    "incident": "INC-33"
+   },
+   {
+    "question": "why is this happening?",
+    "incident": "INC-33"
+   },
+   {
+    "question": "how do we fix it?",
+    "incident": "INC-33"
+   },
+   {
+    "question": "unrelated: sellers can't upload pictures, the origin server is full",
+    "incident": "INC-24"
+   },
+   {
+    "question": "what caused that?",
+    "incident": "INC-24"
+   }
+  ]
+ }
+]

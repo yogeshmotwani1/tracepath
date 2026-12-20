@@ -1,0 +1,269 @@
+[
+ {
+  "thread_id": "example",
+  "question": "people hitting pay are stuck on a spinner for half a minute and then it errors",
+  "intent": "overview",
+  "candidates": [
+   {
+    "id": "INC-01",
+    "score": 0.032787,
+    "lex_score": 16.1426,
+    "cosine": 0.3587
+   },
+   {
+    "id": "INC-17",
+    "score": 0.031754,
+    "lex_score": 14.4451,
+    "cosine": 0.2793
+   },
+   {
+    "id": "INC-15",
+    "score": 0.031746,
+    "lex_score": 9.6611,
+    "cosine": 0.2837
+   }
+  ],
+  "engine": "sqlite-fts5",
+  "retrieval": "hybrid",
+  "answerer": "extractive",
+  "incident": "INC-01",
+  "switched": false,
+  "evidence_path": [
+   {
+    "id": "INC-01",
+    "type": "incident",
+    "label": "Checkout payments timeout"
+   },
+   {
+    "id": "CHG-01",
+    "type": "change",
+    "label": "release pay-204"
+   },
+   {
+    "id": "payments-platform",
+    "type": "team",
+    "label": "Payments Platform"
+   },
+   {
+    "id": "RB-01",
+    "type": "runbook",
+    "label": "Bound retry time on an upstream client"
+   }
+  ],
+  "cache": "computed",
+  "answer": "This matches INC-01, Checkout payments timeout (SEV1, checkout). Cause: release pay-204. The gateway client lost its per-attempt deadline, so retries became unbounded. Page Payments Platform (#payments-oncall) and start RB-01: Restore the per-attempt deadline (800 ms) and a total retry budget. [INC-01] [CHG-01] [payments-platform] [RB-01]",
+  "runbook_version": 1,
+  "similar_postmortems": [
+   {
+    "id": "PM-097",
+    "score": 0.03202,
+    "company": "incident.io",
+    "section": "Database",
+    "summary": "Intermittent timeouts came from requests waiting for database connections; the cause was an unnecessary transaction around every Slack modal submission, which together exhausted the connection pool.",
+    "url": "https://incident.io/blog/database-performance"
+   },
+   {
+    "id": "PM-093",
+    "score": 0.03083,
+    "company": "GitHub",
+    "section": "Database",
+    "summary": "Three incidents in three days: a database config rollout that failed over and could not roll back, an API caller retrying on timeout that spiked write latency on the auth-token cluster, and replicas left detached after a failover.",
+    "url": "https://github.blog/news-insights/company-news/addressing-githubs-recent-availability-issues/"
+   },
+   {
+    "id": "PM-016",
+    "score": 0.02908,
+    "company": "Cloudflare",
+    "section": "Config errors",
+    "summary": "A new DDoS mitigation rule exposed a cookie-validation bug in rate limiting that sent request handlers into infinite loops at 100% CPU across data centers.",
+    "url": "https://blog.cloudflare.com/cloudflare-incident-on-june-20-2024/"
+   }
+  ]
+ },
+ {
+  "thread_id": "example",
+  "question": "What caused it?",
+  "intent": "cause",
+  "candidates": [],
+  "engine": "sqlite-fts5",
+  "retrieval": "hybrid",
+  "answerer": "extractive",
+  "incident": "INC-01",
+  "switched": false,
+  "evidence_path": [
+   {
+    "id": "INC-01",
+    "type": "incident",
+    "label": "Checkout payments timeout"
+   },
+   {
+    "id": "CHG-01",
+    "type": "change",
+    "label": "release pay-204"
+   },
+   {
+    "id": "payments-platform",
+    "type": "team",
+    "label": "Payments Platform"
+   },
+   {
+    "id": "RB-01",
+    "type": "runbook",
+    "label": "Bound retry time on an upstream client"
+   }
+  ],
+  "cache": "computed",
+  "answer": "Release pay-204 on payments-gateway: The gateway client lost its per-attempt deadline, so retries became unbounded. [INC-01] [CHG-01]",
+  "runbook_version": 1,
+  "similar_postmortems": [
+   {
+    "id": "PM-097",
+    "score": 0.03202,
+    "company": "incident.io",
+    "section": "Database",
+    "summary": "Intermittent timeouts came from requests waiting for database connections; the cause was an unnecessary transaction around every Slack modal submission, which together exhausted the connection pool.",
+    "url": "https://incident.io/blog/database-performance"
+   },
+   {
+    "id": "PM-093",
+    "score": 0.03083,
+    "company": "GitHub",
+    "section": "Database",
+    "summary": "Three incidents in three days: a database config rollout that failed over and could not roll back, an API caller retrying on timeout that spiked write latency on the auth-token cluster, and replicas left detached after a failover.",
+    "url": "https://github.blog/news-insights/company-news/addressing-githubs-recent-availability-issues/"
+   },
+   {
+    "id": "PM-016",
+    "score": 0.02908,
+    "company": "Cloudflare",
+    "section": "Config errors",
+    "summary": "A new DDoS mitigation rule exposed a cookie-validation bug in rate limiting that sent request handlers into infinite loops at 100% CPU across data centers.",
+    "url": "https://blog.cloudflare.com/cloudflare-incident-on-june-20-2024/"
+   }
+  ]
+ },
+ {
+  "thread_id": "example",
+  "question": "Who should we page?",
+  "intent": "owner",
+  "candidates": [],
+  "engine": "sqlite-fts5",
+  "retrieval": "hybrid",
+  "answerer": "extractive",
+  "incident": "INC-01",
+  "switched": false,
+  "evidence_path": [
+   {
+    "id": "INC-01",
+    "type": "incident",
+    "label": "Checkout payments timeout"
+   },
+   {
+    "id": "CHG-01",
+    "type": "change",
+    "label": "release pay-204"
+   },
+   {
+    "id": "payments-platform",
+    "type": "team",
+    "label": "Payments Platform"
+   },
+   {
+    "id": "RB-01",
+    "type": "runbook",
+    "label": "Bound retry time on an upstream client"
+   }
+  ],
+  "cache": "computed",
+  "answer": "Page Payments Platform in #payments-oncall. They own payments-gateway. The change was in payments-gateway, not checkout. [CHG-01] [payments-platform]",
+  "runbook_version": 1,
+  "similar_postmortems": [
+   {
+    "id": "PM-097",
+    "score": 0.03202,
+    "company": "incident.io",
+    "section": "Database",
+    "summary": "Intermittent timeouts came from requests waiting for database connections; the cause was an unnecessary transaction around every Slack modal submission, which together exhausted the connection pool.",
+    "url": "https://incident.io/blog/database-performance"
+   },
+   {
+    "id": "PM-093",
+    "score": 0.03083,
+    "company": "GitHub",
+    "section": "Database",
+    "summary": "Three incidents in three days: a database config rollout that failed over and could not roll back, an API caller retrying on timeout that spiked write latency on the auth-token cluster, and replicas left detached after a failover.",
+    "url": "https://github.blog/news-insights/company-news/addressing-githubs-recent-availability-issues/"
+   },
+   {
+    "id": "PM-016",
+    "score": 0.02908,
+    "company": "Cloudflare",
+    "section": "Config errors",
+    "summary": "A new DDoS mitigation rule exposed a cookie-validation bug in rate limiting that sent request handlers into infinite loops at 100% CPU across data centers.",
+    "url": "https://blog.cloudflare.com/cloudflare-incident-on-june-20-2024/"
+   }
+  ]
+ },
+ {
+  "thread_id": "example",
+  "question": "How do we recover?",
+  "intent": "recover",
+  "candidates": [],
+  "engine": "sqlite-fts5",
+  "retrieval": "hybrid",
+  "answerer": "extractive",
+  "incident": "INC-01",
+  "switched": false,
+  "evidence_path": [
+   {
+    "id": "INC-01",
+    "type": "incident",
+    "label": "Checkout payments timeout"
+   },
+   {
+    "id": "CHG-01",
+    "type": "change",
+    "label": "release pay-204"
+   },
+   {
+    "id": "payments-platform",
+    "type": "team",
+    "label": "Payments Platform"
+   },
+   {
+    "id": "RB-01",
+    "type": "runbook",
+    "label": "Bound retry time on an upstream client"
+   }
+  ],
+  "cache": "computed",
+  "answer": "Follow RB-01, Bound retry time on an upstream client (v1): 1. Restore the per-attempt deadline (800 ms) and a total retry budget. 2. Confirm connection-pool utilisation falls before re-enabling retries. 3. Re-enable retries with jittered exponential backoff. 4. Watch p99 latency for 30 minutes. [RB-01]",
+  "runbook_version": 1,
+  "similar_postmortems": [
+   {
+    "id": "PM-097",
+    "score": 0.03202,
+    "company": "incident.io",
+    "section": "Database",
+    "summary": "Intermittent timeouts came from requests waiting for database connections; the cause was an unnecessary transaction around every Slack modal submission, which together exhausted the connection pool.",
+    "url": "https://incident.io/blog/database-performance"
+   },
+   {
+    "id": "PM-093",
+    "score": 0.03083,
+    "company": "GitHub",
+    "section": "Database",
+    "summary": "Three incidents in three days: a database config rollout that failed over and could not roll back, an API caller retrying on timeout that spiked write latency on the auth-token cluster, and replicas left detached after a failover.",
+    "url": "https://github.blog/news-insights/company-news/addressing-githubs-recent-availability-issues/"
+   },
+   {
+    "id": "PM-016",
+    "score": 0.02908,
+    "company": "Cloudflare",
+    "section": "Config errors",
+    "summary": "A new DDoS mitigation rule exposed a cookie-validation bug in rate limiting that sent request handlers into infinite loops at 100% CPU across data centers.",
+    "url": "https://blog.cloudflare.com/cloudflare-incident-on-june-20-2024/"
+   }
+  ]
+ }
+]

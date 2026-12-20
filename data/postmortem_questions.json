@@ -1,0 +1,102 @@
+[
+ {
+  "id": "PQ-01",
+  "question": "a config push lowered how many resolver hosts stay up and DNS lookups inside the VPC started failing",
+  "postmortem": "PM-002"
+ },
+ {
+  "id": "PQ-02",
+  "question": "a leap second made our Go service panic inside the DNS code",
+  "postmortem": "PM-083"
+ },
+ {
+  "id": "PQ-03",
+  "question": "certificates issued on February 29th got an invalid expiry date",
+  "postmortem": "PM-082"
+ },
+ {
+  "id": "PQ-04",
+  "question": "a foreign key column ran out of 32-bit integer ids",
+  "postmortem": "PM-091"
+ },
+ {
+  "id": "PQ-05",
+  "question": "after a postgres failover our sequence ids skipped ahead by 32",
+  "postmortem": "PM-079"
+ },
+ {
+  "id": "PQ-06",
+  "question": "a short network partition made mysql fail over to a primary that was missing writes",
+  "postmortem": "PM-074"
+ },
+ {
+  "id": "PQ-07",
+  "question": "zookeeper ended up with two leaders and kafka split into two clusters",
+  "postmortem": "PM-075"
+ },
+ {
+  "id": "PQ-08",
+  "question": "someone deleted the production database by accident and we restored last night's backup",
+  "postmortem": "PM-042"
+ },
+ {
+  "id": "PQ-09",
+  "question": "a test run wiped the production database because of an environment variable",
+  "postmortem": "PM-054"
+ },
+ {
+  "id": "PQ-10",
+  "question": "we rotated credentials into the wrong environment and storage authentication started failing",
+  "postmortem": "PM-015"
+ },
+ {
+  "id": "PQ-11",
+  "question": "after the database upgrade the query planner stopped using indexes because statistics were stale",
+  "postmortem": "PM-088"
+ },
+ {
+  "id": "PQ-12",
+  "question": "requests are waiting for database connections and each form submission opens a transaction",
+  "postmortem": "PM-097"
+ },
+ {
+  "id": "PQ-13",
+  "question": "a typo in router config sent all our traffic to one data center",
+  "postmortem": "PM-006"
+ },
+ {
+  "id": "PQ-14",
+  "question": "lightning knocked out power and persistent disks returned I/O errors",
+  "postmortem": "PM-068"
+ },
+ {
+  "id": "PQ-15",
+  "question": "a control system bug shut off cooling and servers overheated",
+  "postmortem": "PM-061"
+ },
+ {
+  "id": "PQ-16",
+  "question": "a cleanup job deleted the base VM images our builds use",
+  "postmortem": "PM-052"
+ },
+ {
+  "id": "PQ-17",
+  "question": "an auto-generated file grew too big and crashed the proxies across the whole network",
+  "postmortem": "PM-011"
+ },
+ {
+  "id": "PQ-18",
+  "question": "a DNS change broke name resolution for every service in our container cluster",
+  "postmortem": "PM-045"
+ },
+ {
+  "id": "PQ-19",
+  "question": "our S3 backup bucket was misconfigured and data was exposed",
+  "postmortem": "PM-050"
+ },
+ {
+  "id": "PQ-20",
+  "question": "old code woke up on some servers because a feature flag bit was reused during a partial deploy",
+  "postmortem": "PM-080"
+ }
+]

@@ -1,0 +1,183 @@
+{
+ "python": [
+  "tracepath/__init__.py",
+  "tracepath/answer.py",
+  "tracepath/cache.py",
+  "tracepath/conversation.py",
+  "tracepath/embeddings.py",
+  "tracepath/evaluate.py",
+  "tracepath/events.py",
+  "tracepath/graph.py",
+  "tracepath/index.py",
+  "tracepath/postmortems.py",
+  "tracepath/redis_client.py",
+  "tracepath/retrieval.py",
+  "tracepath/store.py",
+  "tracepath/text.py",
+  "web/web.py",
+  "data/graph.json",
+  "data/eval_questions.json",
+  "data/conversations.json",
+  "data/postmortems.json",
+  "data/postmortem_questions.json",
+  "data/embeddings_minilm.json"
+ ],
+ "show": [
+  {
+   "name": "README.md",
+   "path": "README.md"
+  },
+  {
+   "name": "RUN_ON_YOUR_MAC.md",
+   "path": "RUN_ON_YOUR_MAC.md"
+  },
+  {
+   "name": "tracepath/__init__.py",
+   "path": "tracepath/__init__.py"
+  },
+  {
+   "name": "tracepath/answer.py",
+   "path": "tracepath/answer.py"
+  },
+  {
+   "name": "tracepath/cache.py",
+   "path": "tracepath/cache.py"
+  },
+  {
+   "name": "tracepath/conversation.py",
+   "path": "tracepath/conversation.py"
+  },
+  {
+   "name": "tracepath/embeddings.py",
+   "path": "tracepath/embeddings.py"
+  },
+  {
+   "name": "tracepath/evaluate.py",
+   "path": "tracepath/evaluate.py"
+  },
+  {
+   "name": "tracepath/events.py",
+   "path": "tracepath/events.py"
+  },
+  {
+   "name": "tracepath/graph.py",
+   "path": "tracepath/graph.py"
+  },
+  {
+   "name": "tracepath/index.py",
+   "path": "tracepath/index.py"
+  },
+  {
+   "name": "tracepath/postmortems.py",
+   "path": "tracepath/postmortems.py"
+  },
+  {
+   "name": "tracepath/redis_client.py",
+   "path": "tracepath/redis_client.py"
+  },
+  {
+   "name": "tracepath/retrieval.py",
+   "path": "tracepath/retrieval.py"
+  },
+  {
+   "name": "tracepath/store.py",
+   "path": "tracepath/store.py"
+  },
+  {
+   "name": "tracepath/text.py",
+   "path": "tracepath/text.py"
+  },
+  {
+   "name": "web/web.py",
+   "path": "web/web.py"
+  },
+  {
+   "name": "services/ingest_service.py",
+   "path": "services/ingest_service.py"
+  },
+  {
+   "name": "services/search_service.py",
+   "path": "services/search_service.py"
+  },
+  {
+   "name": "tests/conftest.py",
+   "path": "tests/conftest.py"
+  },
+  {
+   "name": "tests/test_cache.py",
+   "path": "tests/test_cache.py"
+  },
+  {
+   "name": "tests/test_conversation.py",
+   "path": "tests/test_conversation.py"
+  },
+  {
+   "name": "tests/test_embeddings.py",
+   "path": "tests/test_embeddings.py"
+  },
+  {
+   "name": "tests/test_events.py",
+   "path": "tests/test_events.py"
+  },
+  {
+   "name": "tests/test_llm.py",
+   "path": "tests/test_llm.py"
+  },
+  {
+   "name": "tests/test_postmortems.py",
+   "path": "tests/test_postmortems.py"
+  },
+  {
+   "name": "tests/test_redis_streams.py",
+   "path": "tests/test_redis_streams.py"
+  },
+  {
+   "name": "tests/test_retrieval.py",
+   "path": "tests/test_retrieval.py"
+  },
+  {
+   "name": "tests/test_services.py",
+   "path": "tests/test_services.py"
+  },
+  {
+   "name": "scripts/build_dataset.py",
+   "path": "scripts/build_dataset.py"
+  },
+  {
+   "name": "scripts/build_postmortems.py",
+   "path": "scripts/build_postmortems.py"
+  },
+  {
+   "name": "scripts/build_embeddings.py",
+   "path": "scripts/build_embeddings.py"
+  },
+  {
+   "name": "scripts/run_local.sh",
+   "path": "scripts/run_local.sh"
+  },
+  {
+   "name": "scripts/record_tests.py",
+   "path": "scripts/record_tests.py"
+  },
+  {
+   "name": "docker-compose.yml",
+   "path": "docker-compose.yml"
+  },
+  {
+   "name": "Dockerfile",
+   "path": "Dockerfile"
+  },
+  {
+   "name": "requirements.txt",
+   "path": "requirements.txt"
+  },
+  {
+   "name": "site/app.js",
+   "path": "site/app.js"
+  },
+  {
+   "name": "index.html",
+   "path": "index.html"
+  }
+ ]
+}
