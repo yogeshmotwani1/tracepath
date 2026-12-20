@@ -322,7 +322,9 @@
     if (!T) {
       T = await import(TRANSFORMERS);
       T.env.allowLocalModels = true;
-      T.env.localModelPath = new URL("models/", location.href).href;
+      // A path keeps the tokenizer check on this site, including GitHub Pages subpaths.
+      T.env.localModelPath = new URL("models/", location.href).pathname;
+      T.env.allowRemoteModels = false;
     }
     return T;
   }
