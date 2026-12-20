@@ -1,14 +1,14 @@
 {
- "run_at": "2026-12-20 12:56 UTC",
+ "run_at": "2026-12-20 13:11 UTC",
  "python": "3.13",
- "passed": 54,
- "total": 54,
+ "passed": 58,
+ "total": 58,
  "tests": [
   {
    "file": "test_cache.py",
    "name": "test_sixteen_concurrent_identical_requests_make_one_call",
    "status": "passed",
-   "seconds": 0.204
+   "seconds": 0.203
   },
   {
    "file": "test_cache.py",
@@ -20,7 +20,7 @@
    "file": "test_cache.py",
    "name": "test_errors_reach_waiters_and_are_not_cached",
    "status": "passed",
-   "seconds": 0.051
+   "seconds": 0.052
   },
   {
    "file": "test_cache.py",
@@ -32,19 +32,19 @@
    "file": "test_cache.py",
    "name": "test_assistant_coalesces_concurrent_identical_questions",
    "status": "passed",
-   "seconds": 0.215
+   "seconds": 0.218
   },
   {
    "file": "test_cache.py",
    "name": "test_maxsize_evicts_oldest[1]",
    "status": "passed",
-   "seconds": 0.001
+   "seconds": 0.0
   },
   {
    "file": "test_cache.py",
    "name": "test_maxsize_evicts_oldest[4]",
    "status": "passed",
-   "seconds": 0.001
+   "seconds": 0.0
   },
   {
    "file": "test_conversation.py",
@@ -56,7 +56,7 @@
    "file": "test_conversation.py",
    "name": "test_new_topic_switches_focus",
    "status": "passed",
-   "seconds": 0.01
+   "seconds": 0.011
   },
   {
    "file": "test_conversation.py",
@@ -74,7 +74,7 @@
    "file": "test_conversation.py",
    "name": "test_conversation_eval_runs",
    "status": "passed",
-   "seconds": 0.073
+   "seconds": 0.082
   },
   {
    "file": "test_conversation.py",
@@ -86,19 +86,37 @@
    "file": "test_conversation.py",
    "name": "test_unrelated_message_is_unmatched_but_keeps_the_thread",
    "status": "passed",
+   "seconds": 0.012
+  },
+  {
+   "file": "test_conversation.py",
+   "name": "test_list_request_stays_on_the_incident",
+   "status": "passed",
+   "seconds": 0.01
+  },
+  {
+   "file": "test_conversation.py",
+   "name": "test_detail_follows_the_previous_topic",
+   "status": "passed",
+   "seconds": 0.011
+  },
+  {
+   "file": "test_conversation.py",
+   "name": "test_more_detail_on_an_overview_gives_the_full_record",
+   "status": "passed",
    "seconds": 0.01
   },
   {
    "file": "test_embeddings.py",
    "name": "test_tokenizer_matches_transformers_js",
    "status": "passed",
-   "seconds": 0.013
+   "seconds": 0.012
   },
   {
    "file": "test_embeddings.py",
    "name": "test_minilm_embeddings_are_unit_length_and_semantic",
    "status": "passed",
-   "seconds": 0.137
+   "seconds": 0.128
   },
   {
    "file": "test_embeddings.py",
@@ -116,7 +134,7 @@
    "file": "test_embeddings.py",
    "name": "test_hybrid_beats_keyword_on_held_out_questions",
    "status": "passed",
-   "seconds": 0.109
+   "seconds": 0.107
   },
   {
    "file": "test_embeddings.py",
@@ -128,7 +146,7 @@
    "file": "test_embeddings.py",
    "name": "test_hybrid_conversations",
    "status": "passed",
-   "seconds": 0.09
+   "seconds": 0.092
   },
   {
    "file": "test_events.py",
@@ -146,13 +164,13 @@
    "file": "test_events.py",
    "name": "test_offsets_are_committed",
    "status": "passed",
-   "seconds": 0.017
+   "seconds": 0.018
   },
   {
    "file": "test_events.py",
    "name": "test_restart_rebuilds_index_by_replaying_the_log",
    "status": "passed",
-   "seconds": 0.02
+   "seconds": 0.022
   },
   {
    "file": "test_events.py",
@@ -164,31 +182,31 @@
    "file": "test_llm.py",
    "name": "test_request_and_grounded_reply",
    "status": "passed",
-   "seconds": 0.518
+   "seconds": 0.519
   },
   {
    "file": "test_llm.py",
    "name": "test_falls_back_on_server_error",
    "status": "passed",
-   "seconds": 0.514
+   "seconds": 0.518
   },
   {
    "file": "test_llm.py",
    "name": "test_falls_back_when_reply_cites_nothing",
    "status": "passed",
-   "seconds": 0.513
+   "seconds": 0.512
   },
   {
    "file": "test_llm.py",
    "name": "test_falls_back_when_reply_cites_an_unknown_id",
    "status": "passed",
-   "seconds": 0.512
+   "seconds": 0.516
   },
   {
    "file": "test_llm.py",
    "name": "test_falls_back_when_reply_copies_the_worked_example",
    "status": "passed",
-   "seconds": 0.512
+   "seconds": 0.513
   },
   {
    "file": "test_llm.py",
@@ -200,7 +218,7 @@
    "file": "test_llm.py",
    "name": "test_falls_back_when_no_server",
    "status": "passed",
-   "seconds": 0.011
+   "seconds": 0.01
   },
   {
    "file": "test_llm.py",
@@ -209,16 +227,22 @@
    "seconds": 0.009
   },
   {
+   "file": "test_llm.py",
+   "name": "test_detail_and_list_requests_skip_the_model",
+   "status": "passed",
+   "seconds": 0.512
+  },
+  {
    "file": "test_postmortems.py",
    "name": "test_dataset_is_real_and_linked",
    "status": "passed",
-   "seconds": 0.0
+   "seconds": 0.001
   },
   {
    "file": "test_postmortems.py",
    "name": "test_postmortem_search_keyword_and_hybrid",
    "status": "passed",
-   "seconds": 0.055
+   "seconds": 0.056
   },
   {
    "file": "test_postmortems.py",
@@ -230,49 +254,49 @@
    "file": "test_postmortems.py",
    "name": "test_unmatched_question_falls_back_to_public_postmortems",
    "status": "passed",
-   "seconds": 0.009
+   "seconds": 0.01
   },
   {
    "file": "test_redis_streams.py",
    "name": "test_client_round_trips_and_errors",
    "status": "passed",
-   "seconds": 0.117
+   "seconds": 0.116
   },
   {
    "file": "test_redis_streams.py",
    "name": "test_consumer_group_applies_acks_and_ignores_stale",
    "status": "passed",
-   "seconds": 0.127
+   "seconds": 0.131
   },
   {
    "file": "test_redis_streams.py",
    "name": "test_restart_replays_the_stream",
    "status": "passed",
-   "seconds": 0.135
+   "seconds": 0.137
   },
   {
    "file": "test_redis_streams.py",
    "name": "test_services_over_redis",
    "status": "passed",
-   "seconds": 0.117
+   "seconds": 0.116
   },
   {
    "file": "test_retrieval.py",
    "name": "test_fts5_is_used_when_available",
    "status": "passed",
-   "seconds": 0.009
+   "seconds": 0.011
   },
   {
    "file": "test_retrieval.py",
    "name": "test_checkout_timeout_walks_graph_to_release_team_and_runbook",
    "status": "passed",
-   "seconds": 0.009
+   "seconds": 0.01
   },
   {
    "file": "test_retrieval.py",
    "name": "test_held_out_questions_meet_regression_floor",
    "status": "passed",
-   "seconds": 0.03
+   "seconds": 0.034
   },
   {
    "file": "test_retrieval.py",
@@ -296,37 +320,37 @@
    "file": "test_retrieval.py",
    "name": "test_off_topic_questions_return_no_match",
    "status": "passed",
-   "seconds": 0.009
+   "seconds": 0.01
   },
   {
    "file": "test_services.py",
    "name": "test_ask_endpoint",
    "status": "passed",
-   "seconds": 0.099
+   "seconds": 0.103
   },
   {
    "file": "test_services.py",
    "name": "test_runbook_update_flows_from_ingest_to_search",
    "status": "passed",
-   "seconds": 0.099
+   "seconds": 0.104
   },
   {
    "file": "test_services.py",
    "name": "test_stale_event_is_ignored_by_search",
    "status": "passed",
-   "seconds": 0.102
+   "seconds": 0.103
   },
   {
    "file": "test_services.py",
    "name": "test_search_service_restart_replays_log",
    "status": "passed",
-   "seconds": 0.205
+   "seconds": 0.203
   },
   {
    "file": "test_services.py",
    "name": "test_ingest_validation",
    "status": "passed",
-   "seconds": 0.094
+   "seconds": 0.095
   }
  ]
 }

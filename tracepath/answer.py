@@ -19,10 +19,18 @@ def _cite(ev, *keys):
     return " ".join(f"[{ids[k]}]" for k in keys)
 
 
+def _steps(rb, bullets):
+    return "\n".join(f"{'-' if bullets else f'{n}.'} {step}" for n, step in enumerate(rb["steps"], 1))
+
+
 class ExtractiveAnswerer:
+    """Grounded answers built from the evidence alone. detail=True lays out the whole record
+    for the topic asked about; bullets=True asks for a list."""
     name = "extractive"
 
-    def answer(self, question, intent, ev):
+    def answer(self, question, intent, ev, detail=False, bullets=False):
+        if detail or (bullets and intent != "recover"):
+            return self._detailed(intent, ev, bullets)
         inc, chg, team, rb = ev["incident"], ev["change"], ev["page_team"], ev["runbook"]
         svc = ev["affected_service"]
         if intent == "cause":
@@ -32,8 +40,8 @@ class ExtractiveAnswerer:
             return (f"Page {team['name']} in {team['oncall']}. They own {chg['service']}.{note} "
                     f"{_cite(ev, 'change', 'team')}")
         if intent == "recover":
-            steps = " ".join(f"{n}. {s}" for n, s in enumerate(rb["steps"], 1))
-            return f"Follow {rb['id']}, {rb['title']} (v{rb.get('version', 1)}): {steps} {_cite(ev, 'runbook')}"
+            return (f"Follow {rb['id']}, {rb['title']} (v{rb.get('version', 1)}): {_cite(ev, 'runbook')}\n"
+                    f"{_steps(rb, bullets)}")
         if intent == "service":
             deps = ", ".join(svc.get("depends_on", [])) or "no internal services"
             where = "" if chg["service"] == svc["id"] else f" The triggering change was in {chg['service']}."
@@ -42,6 +50,58 @@ class ExtractiveAnswerer:
                 f"Cause: {chg['kind']} {chg['label']}. {chg['summary']} "
                 f"Page {team['name']} ({team['oncall']}) and start {rb['id']}: {rb['steps'][0]} "
                 f"{_cite(ev, 'incident', 'change', 'team', 'runbook')}")
+
+    def _detailed(self, intent, ev, bullets):
+        """Everything the record holds about the topic, one fact per line."""
+        inc, chg, team, rb = ev["incident"], ev["change"], ev["page_team"], ev["runbook"]
+        svc, changed = ev["affected_service"], ev.get("changed_service") or ev["affected_service"]
+        change = f"{chg['kind']} {chg['label']} on {chg['service']}"
+        where = ("The change was in the service that failed." if chg["service"] == inc["service"] else
+                 f"The change was in {chg['service']}; the failure showed in {inc['service']}.")
+        runbook = (f"Runbook {rb['id']}, {rb['title']} (v{rb.get('version', 1)}) {_cite(ev, 'runbook')}\n"
+                   + (f"Use it when: {rb['use_when']}\n" if rb.get("use_when") else "")
+                   + _steps(rb, bullets))
+        if intent == "recover":
+            return "\n".join([
+                runbook,
+                f"Why it applies: {inc['id']} ({inc['title']}) was caused by {change}. {chg['summary']} "
+                f"{_cite(ev, 'incident', 'change')}",
+                f"Who runs it: {team['name']} in {team['oncall']}. {_cite(ev, 'team')}",
+                "That is everything the runbook records; it has no further notes per step.",
+            ])
+        if intent == "cause":
+            return "\n".join([
+                f"Cause of {inc['id']}: {change} ({chg.get('date', 'date not recorded')}) {_cite(ev, 'change')}",
+                f"- What changed: {chg['summary']}",
+                f"- What it broke: {inc['symptoms']} ({inc['severity']} on {inc['service']})",
+                f"- Error seen: {inc['error']} {_cite(ev, 'incident')}",
+                f"- Where: {where}",
+            ])
+        if intent == "owner":
+            lines = [f"Page {team['name']} in {team['oncall']} {_cite(ev, 'team')}",
+                     f"- Why them: they own {chg['service']}, where {chg['kind']} {chg['label']} was made. {_cite(ev, 'change')}"]
+            other = ev.get("affected_team")
+            if other and other["id"] != team["id"]:
+                lines.append(f"- Also tell {other['name']} ({other['oncall']}): they own {inc['service']}, where the failure showed.")
+            lines.append(f"- {changed['id']}: {changed['description']}")
+            return "\n".join(lines)
+        if intent == "service":
+            deps = ", ".join(svc.get("depends_on", [])) or "no internal services"
+            return "\n".join([
+                f"{svc['id']}: {svc['description']} {_cite(ev, 'incident')}",
+                f"- Owned by: {ev.get('affected_team', team)['name']}",
+                f"- Depends on: {deps}",
+                f"- Triggering change: {change}. {where}",
+            ])
+        return "\n".join([
+            f"{inc['id']}, {inc['title']} {_cite(ev, 'incident')}",
+            f"- Severity and service: {inc['severity']} on {inc['service']} ({svc['description']}), {inc.get('date', '')}".rstrip(", "),
+            f"- What users see: {inc['symptoms']}",
+            f"- Error: {inc['error']}",
+            f"- Cause: {change}. {chg['summary']} {_cite(ev, 'change')}",
+            f"- Page: {team['name']} in {team['oncall']}; they own {chg['service']}. {_cite(ev, 'team')}",
+            runbook,
+        ])
 
 
 SYSTEM_PROMPT = "\n".join([
@@ -134,7 +194,11 @@ class OpenLLMAnswerer:
         return {"model": self.model, "messages": build_messages(question, intent, ev),
                 "temperature": 0.0, "max_tokens": self.max_tokens, "stream": False}
 
-    def answer(self, question, intent, ev):
+    def answer(self, question, intent, ev, detail=False, bullets=False):
+        if detail or bullets:
+            # The model's three-line format cannot hold the full record or a list: answer
+            # those from the evidence directly, without a model call.
+            return self.fallback.answer(question, intent, ev, detail=detail, bullets=bullets)
         self.calls += 1
         try:
             req = urllib.request.Request(

@@ -44,13 +44,28 @@
     return "team";
   }
 
-  function renderAnswer(text, into) {
-    // Split "[ID]" citations into coloured chips; everything else stays plain text.
-    const parts = text.split(/(\[[A-Za-z0-9-]+\])/g);
-    for (const part of parts) {
+  // Split "[ID]" citations into coloured chips; everything else stays plain text.
+  function renderLine(text, into) {
+    for (const part of text.split(/(\[[A-Za-z0-9-]+\])/g)) {
       const m = part.match(/^\[([A-Za-z0-9-]+)\]$/);
       if (m) into.append(el("span", "cite " + TYPE_CLASS[citeType(m[1])], m[1]));
       else if (part) into.append(document.createTextNode(part));
+    }
+  }
+
+  // One paragraph per line; runs of "- " or "1. " lines become a bulleted or numbered list.
+  function renderAnswer(text, into) {
+    let list = null;
+    for (const line of text.split("\n")) {
+      const m = line.match(/^(-|\d+\.) (.*)$/);
+      if (m) {
+        const tag = m[1] === "-" ? "ul" : "ol";
+        if (!list || list.tagName.toLowerCase() !== tag) { list = el(tag, "ans"); into.append(list); }
+        const li = el("li"); renderLine(m[2], li); list.append(li);
+      } else {
+        list = null;
+        const p = el("div", "ans"); renderLine(line, p); into.append(p);
+      }
     }
   }
 
@@ -60,7 +75,7 @@
   function addBot(res) {
     const m = el("div", "msg bot");
     renderAnswer(res.answer, m);
-    const bits = [res.intent];
+    const bits = [res.intent + (res.detail ? " in detail" : res.bullets ? " as a list" : "")];
     if (res.incident) bits.push(res.switched ? "switched to " + res.incident : res.incident);
     if (res.cache && res.cache !== "none") bits.push("cache " + res.cache);
     m.append(el("span", "meta", bits.join(" · ")));
@@ -128,7 +143,8 @@
     const res = await askPy(q, thread);
     addBot(res);
     if (res.intent !== "chat") showEvidence(res);   // small talk leaves the evidence panel alone
-    if (res.incident) { last = { question: q, incident: res.incident, intent: res.intent }; showPrompt(); }
+    // Detail and list answers come straight from the evidence, so they have no LLM prompt.
+    if (res.incident && !res.detail && !res.bullets) { last = { question: q, incident: res.incident, intent: res.intent }; showPrompt(); }
   }
 
   function renderChips() {

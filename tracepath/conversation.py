@@ -10,7 +10,7 @@ from .answer import ExtractiveAnswerer
 from .cache import SingleFlightCache
 from .graph import KnowledgeGraph
 from .retrieval import GraphRetriever
-from .text import FOLLOW_UP_WORDS, content_terms, detect_intent, small_talk, tokens
+from .text import FOLLOW_UP_WORDS, answer_style, content_terms, detect_intent, small_talk, tokens
 
 MIN_SCORE = 4.0       # below this, no incident is considered a match
 SWITCH_RATIO = 1.3    # a different incident must beat the current one by this factor
@@ -35,7 +35,7 @@ class Assistant:
 
     def _thread(self, thread_id):
         with self._lock:
-            return self.threads.setdefault(thread_id, {"focus": None, "turns": 0})
+            return self.threads.setdefault(thread_id, {"focus": None, "turns": 0, "last_intent": None})
 
     def _passes(self, cand, terms):
         """Enough word-level evidence that the question is about this incident."""
@@ -68,6 +68,7 @@ class Assistant:
                     "cache": "none", "similar_postmortems": [], "focus": thread["focus"],
                     "answer": self._chat_reply(chat, thread["focus"])}
         intent = detect_intent(question)
+        style = answer_style(question)
         terms = content_terms(question)
         ranked = self.retriever.search(terms, limit=None, question=question,
                                        query_vector=query_vector) if terms else []
@@ -109,13 +110,21 @@ class Assistant:
                                  (f" Still on {kept} if you have a follow-up." if kept else ""))
             return result
 
-        thread["focus"] = focus
+        # "Explain each in detail" or "list them" with no topic of its own is about whatever
+        # the previous answer in this thread covered.
+        if (style["detail"] or style["bullets"]) and intent == "overview" and not switched \
+                and focus == thread["focus"] and thread["last_intent"]:
+            intent = thread["last_intent"]
+        thread["focus"], thread["last_intent"] = focus, intent
         ev = self.graph.evidence(focus)
-        key = (" ".join(tokens(question)), intent, focus, self.retriever.version)
+        key = (" ".join(tokens(question)), intent, style["detail"], style["bullets"], focus,
+               self.retriever.version)
+        styled = style if (style["detail"] or style["bullets"]) else {}
         answer, how = self.cache.get_or_compute(
-            key, lambda: self.answerer.answer(question, intent, ev))
+            key, lambda: self.answerer.answer(question, intent, ev, **styled))
         result.update(incident=focus, switched=switched, evidence_path=ev["path"], cache=how,
-                      answer=answer, runbook_version=ev["runbook"].get("version", 1))
+                      answer=answer, intent=intent, detail=style["detail"], bullets=style["bullets"],
+                      runbook_version=ev["runbook"].get("version", 1))
         if self.postmortems:
             vecs = self.retriever.vectors
             inc_vec = vecs.vectors.get(focus) if vecs is not None else None

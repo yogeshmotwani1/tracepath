@@ -156,6 +156,10 @@
    "path": "scripts/run_local.sh"
   },
   {
+   "name": "scripts/record_demo.py",
+   "path": "scripts/record_demo.py"
+  },
+  {
    "name": "scripts/record_tests.py",
    "path": "scripts/record_tests.py"
   },

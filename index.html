@@ -67,6 +67,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 12px}
 .chips button{min-height:36px;font-size:13.5px;font-weight:500;padding:0 12px;border-radius:999px;text-align:left}
 .ask{display:flex;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--rule)}
+.msg ul.ans,.msg ol.ans{margin:4px 0 6px;padding-left:22px}.msg li{margin:2px 0}.msg div.ans+div.ans{margin-top:4px}
 .prompt{margin:0 16px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--card)}
 .prompt summary{cursor:pointer;padding:9px 12px;font-size:14px;font-weight:600}
 .prompt pre{margin:0;padding:0 12px 10px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.45}
@@ -139,7 +140,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
   <div class="fig"><b id="f1">47 → 48</b><span>of 50 questions put the right runbook first, keyword → hybrid</span></div>
   <div class="fig"><b id="f2">28 → 30</b><span>of 32 conversation turns stay on the right incident</span></div>
   <div class="fig"><b id="f3">98</b><span>real public post-mortems from 34 organisations</span></div>
-  <div class="fig"><b id="f4">54/54</b><span>pytest tests passing</span></div>
+  <div class="fig"><b id="f4">58/58</b><span>pytest tests passing</span></div>
 </div></section>
 
 <style>
@@ -272,7 +273,7 @@ tr.committed td{border-bottom:3px solid var(--green)}
     <div><h3>Deterministic embeddings</h3><p>The quantised model picks activation scales per batch, so batching texts changed their vectors and the score between runs. Each text is now embedded on its own, which is deterministic and matches transformers.js in a browser to five decimal places.</p></div>
   </div>
   <div class="cmd"><button type="button" id="copyCmd">Copy</button><pre id="cmdText">pip install -r requirements.txt
-python -m pytest                 # 54 tests
+python -m pytest                 # 58 tests
 python -m tracepath.evaluate     # keyword 47/50, hybrid 48/50 runbook ranked first
 ./scripts/run_local.sh           # both services on a local redis-server
 docker compose up --build        # Redis, ingest and search services
@@ -290,7 +291,7 @@ curl -s localhost:8002/ask -H 'content-type: application/json' \
 .tgrid li.failed i{background:var(--red)}
 </style>
 <section id="tests"><div class="wrap">
-  <h2 id="testsTitle">54 of 54 tests pass</h2>
+  <h2 id="testsTitle">58 of 58 tests pass</h2>
   <p class="lede" id="testsNote">Recorded from pytest on Python 3.13.</p>
   <div class="tgrid" id="tgrid"></div>
 </div></section>

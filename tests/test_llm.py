@@ -93,3 +93,13 @@ def test_messages_are_shared_with_the_browser(graph):
     lines = msgs[-1]["content"].split("\n")
     assert [l[:8] for l in lines[1:4]] == ["[INC-01]", "[CHG-01]", "[RB-01] "]
     assert "#payments-oncall" in lines[2] and "per-attempt deadline (800 ms)" in lines[3]
+
+
+def test_detail_and_list_requests_skip_the_model(graph, llm_server):
+    answerer = OpenLLMAnswerer(base_url=llm_server["url"])
+    assistant = Assistant(graph, answerer=answerer)
+    assistant.ask(Q, "d")
+    sent = len(llm_server["requests"])
+    res = assistant.ask("more detail please", "d")
+    assert len(llm_server["requests"]) == sent and "- What users see:" in res["answer"]
+    assert answerer.fallbacks == 0

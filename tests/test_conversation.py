@@ -59,3 +59,34 @@ def test_unrelated_message_is_unmatched_but_keeps_the_thread(assistant):
     assert res["incident"] is None and "Still on INC-01" in res["answer"]
     assert assistant.ask("is it fixed?", "lunch")["incident"] == "INC-01"
     assert assistant.ask("tell me more", "lunch")["incident"] == "INC-01"
+
+
+PAY = "people hitting pay are stuck on a spinner for half a minute and then it errors"
+
+
+def test_list_request_stays_on_the_incident(assistant):
+    assistant.ask(PAY, "list")
+    assistant.ask("How do we recover?", "list")
+    res = assistant.ask("list down all steps in bullet points please", "list")
+    assert res["incident"] == "INC-01" and not res["switched"] and res["bullets"]
+    assert [line for line in res["answer"].split("\n") if line.startswith("- ")][0].startswith("- Restore")
+    assert res["answer"].count("\n- ") == 4
+
+
+def test_detail_follows_the_previous_topic(assistant):
+    assistant.ask(PAY, "detail")
+    assistant.ask("How do we recover?", "detail")
+    res = assistant.ask("explain each in detail", "detail")
+    assert res["intent"] == "recover" and res["detail"] and "Use it when:" in res["answer"]
+    assert "4. Watch p99 latency" in res["answer"] and "Payments Platform" in res["answer"]
+    assistant.ask("what caused it?", "detail")
+    res = assistant.ask("explain that in detail", "detail")
+    assert res["intent"] == "cause" and "- Error seen: upstream request timeout" in res["answer"]
+
+
+def test_more_detail_on_an_overview_gives_the_full_record(assistant):
+    assistant.ask(PAY, "full")
+    res = assistant.ask("more detail please", "full")
+    assert res["incident"] == "INC-01" and res["intent"] == "overview"
+    for part in ("- What users see:", "- Error:", "- Cause: release pay-204", "- Page: Payments Platform", "Runbook RB-01"):
+        assert part in res["answer"]

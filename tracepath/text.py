@@ -121,6 +121,10 @@ PHRASES = [
     (re.compile(r"bad gateway"), "502"),
     (re.compile(r"read[- ]only"), "readonly"),
     (re.compile(r"forgot[- ]password|password reset"), "passwordreset"),
+    # "list down the steps" asks for a list; "down" there is not a symptom.
+    (re.compile(r"\blist (?:down|out)\b"), "list"),
+    (re.compile(r"\bstep[- ]by[- ]step\b"), "stepbystep"),
+    (re.compile(r"\bin (?:more |full |great )?(?:detail|depth)\b|\btell me more\b|\bmore info(?:rmation)?\b"), "detail"),
 ]
 
 
@@ -136,10 +140,27 @@ def index_terms(text):
     return [stem(t) for t in tokens(text) if t not in STOPWORDS]
 
 
+# Words about the shape of the answer rather than the problem: "list all the steps in bullet
+# points", "explain each in detail". They never count as evidence for an incident.
+FORMAT_WORDS = {"list", "bullet", "bullets", "bulleted", "point", "points", "numbered", "please",
+                "pls", "plz", "detail", "details", "detailed", "elaborate", "explain", "explanation",
+                "each", "every", "everything", "expand", "deeper", "depth", "stepbystep", "step",
+                "format", "brief", "briefly", "again", "repeat", "give", "tell", "write", "describe",
+                "summary", "summarise", "summarize", "recap", "one"}
+_DETAIL = {"detail", "details", "detailed", "elaborate", "explain", "explanation", "expand", "deeper",
+           "depth", "everything", "stepbystep"}
+_LIST = {"list", "bullet", "bullets", "bulleted", "points", "numbered"}
+
+
+def answer_style(question):
+    """What shape of answer the message asks for: more detail, and/or a list."""
+    words = set(tokens(question))
+    return {"detail": bool(words & _DETAIL), "bullets": bool(words & _LIST)}
+
+
 # Words that point back at the incident under discussion ("is it fixed?", "tell me more").
 FOLLOW_UP_WORDS = {"it", "its", "this", "that", "these", "those", "them", "they", "still", "again",
-                   "more", "detail", "details", "update", "status", "summary", "summarise",
-                   "summarize", "recap", "explain", "incident", "same", "else"}
+                   "more", "update", "status", "incident", "same", "else"} | FORMAT_WORDS
 
 # Small talk: every word is from these sets and at least one is a key word.
 _GREETING = {"hello", "hi", "hey", "hiya", "heya", "yo", "hola", "namaste", "greetings", "morning",
@@ -172,7 +193,8 @@ def small_talk(question):
 
 def content_terms(question):
     """Question terms that describe the problem, with intent words removed."""
-    return [t for t in tokens(question) if t not in STOPWORDS and t not in INTENT_WORDS]
+    return [t for t in tokens(question) if t not in STOPWORDS and t not in INTENT_WORDS
+            and t not in FORMAT_WORDS]
 
 
 def expand(terms):

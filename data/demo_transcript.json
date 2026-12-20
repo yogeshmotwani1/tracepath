@@ -52,6 +52,8 @@
   ],
   "cache": "computed",
   "answer": "This matches INC-01, Checkout payments timeout (SEV1, checkout). Cause: release pay-204. The gateway client lost its per-attempt deadline, so retries became unbounded. Page Payments Platform (#payments-oncall) and start RB-01: Restore the per-attempt deadline (800 ms) and a total retry budget. [INC-01] [CHG-01] [payments-platform] [RB-01]",
+  "detail": false,
+  "bullets": false,
   "runbook_version": 1,
   "similar_postmortems": [
    {
@@ -114,6 +116,8 @@
   ],
   "cache": "computed",
   "answer": "Release pay-204 on payments-gateway: The gateway client lost its per-attempt deadline, so retries became unbounded. [INC-01] [CHG-01]",
+  "detail": false,
+  "bullets": false,
   "runbook_version": 1,
   "similar_postmortems": [
    {
@@ -176,6 +180,8 @@
   ],
   "cache": "computed",
   "answer": "Page Payments Platform in #payments-oncall. They own payments-gateway. The change was in payments-gateway, not checkout. [CHG-01] [payments-platform]",
+  "detail": false,
+  "bullets": false,
   "runbook_version": 1,
   "similar_postmortems": [
    {
@@ -237,7 +243,9 @@
    }
   ],
   "cache": "computed",
-  "answer": "Follow RB-01, Bound retry time on an upstream client (v1): 1. Restore the per-attempt deadline (800 ms) and a total retry budget. 2. Confirm connection-pool utilisation falls before re-enabling retries. 3. Re-enable retries with jittered exponential backoff. 4. Watch p99 latency for 30 minutes. [RB-01]",
+  "answer": "Follow RB-01, Bound retry time on an upstream client (v1): [RB-01]\n1. Restore the per-attempt deadline (800 ms) and a total retry budget.\n2. Confirm connection-pool utilisation falls before re-enabling retries.\n3. Re-enable retries with jittered exponential backoff.\n4. Watch p99 latency for 30 minutes.",
+  "detail": false,
+  "bullets": false,
   "runbook_version": 1,
   "similar_postmortems": [
    {
