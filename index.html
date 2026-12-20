@@ -139,7 +139,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
   <div class="fig"><b id="f1">47 → 48</b><span>of 50 questions put the right runbook first, keyword → hybrid</span></div>
   <div class="fig"><b id="f2">28 → 30</b><span>of 32 conversation turns stay on the right incident</span></div>
   <div class="fig"><b id="f3">98</b><span>real public post-mortems from 34 organisations</span></div>
-  <div class="fig"><b id="f4">50/50</b><span>pytest tests passing</span></div>
+  <div class="fig"><b id="f4">52/52</b><span>pytest tests passing</span></div>
 </div></section>
 
 <style>
@@ -268,11 +268,11 @@ tr.committed td{border-bottom:3px solid var(--green)}
     <div><h3>Hybrid search</h3><p>SQLite FTS5 ranks by BM25 after an operations thesaurus expands the question; all-MiniLM-L6-v2 embeddings rank by meaning. Reciprocal rank fusion combines them. The service embeds each question with onnxruntime; this page embeds it in your browser with transformers.js and the same model file.</p></div>
     <div><h3>Conversation</h3><p>Follow-ups with no problem terms stay on the current incident. A candidate is used only if the question's own words support it, so off-topic questions get “no match” and the closest public post-mortems instead.</p></div>
     <div><h3>Single-flight cache</h3><p>When 16 identical questions arrive at once, one computes the answer (one LLM call) and the rest wait for it. Entries expire after a TTL and are cleared when a runbook update is applied.</p></div>
-    <div><h3>Open-source LLM</h3><p>The service sends the evidence as one line per id to any OpenAI-compatible server, such as Ollama with Qwen2.5, at temperature 0. It keeps the reply only if every id it cites is in the evidence, and falls back to the extractive answer if the call fails or the reply cites nothing.</p></div>
+    <div><h3>Open-source LLM</h3><p>The service sends the evidence as one line per id to any OpenAI-compatible server, such as Ollama with Qwen2.5, at temperature 0. It keeps the reply only if every id it cites is in the evidence, and falls back to the extractive answer if the call fails or the reply cites nothing. With two worked examples in the prompt, qwen2.5:1.5b passed the check on 62 of 62 questions, up from 5 of 62 with a placeholder template.</p></div>
     <div><h3>Deterministic embeddings</h3><p>The quantised model picks activation scales per batch, so batching texts changed their vectors and the score between runs. Each text is now embedded on its own, which is deterministic and matches transformers.js in a browser to five decimal places.</p></div>
   </div>
   <div class="cmd"><button type="button" id="copyCmd">Copy</button><pre id="cmdText">pip install -r requirements.txt
-python -m pytest                 # 50 tests
+python -m pytest                 # 52 tests
 python -m tracepath.evaluate     # keyword 47/50, hybrid 48/50 runbook ranked first
 ./scripts/run_local.sh           # both services on a local redis-server
 docker compose up --build        # Redis, ingest and search services
@@ -290,7 +290,7 @@ curl -s localhost:8002/ask -H 'content-type: application/json' \
 .tgrid li.failed i{background:var(--red)}
 </style>
 <section id="tests"><div class="wrap">
-  <h2 id="testsTitle">50 of 50 tests pass</h2>
+  <h2 id="testsTitle">52 of 52 tests pass</h2>
   <p class="lede" id="testsNote">Recorded from pytest on Python 3.13.</p>
   <div class="tgrid" id="tgrid"></div>
 </div></section>

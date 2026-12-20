@@ -160,6 +160,10 @@
    "path": "scripts/record_tests.py"
   },
   {
+   "name": "scripts/eval_llm.py",
+   "path": "scripts/eval_llm.py"
+  },
+  {
    "name": "docker-compose.yml",
    "path": "docker-compose.yml"
   },

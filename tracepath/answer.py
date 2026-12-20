@@ -44,14 +44,46 @@ class ExtractiveAnswerer:
                 f"{_cite(ev, 'incident', 'change', 'team', 'runbook')}")
 
 
-SYSTEM_PROMPT = (
-    "You are Tracepath, an incident-response assistant for on-call engineers. "
-    "Use only facts from the evidence lines. Reply in exactly this format, three lines, "
-    "each ending with the id of the evidence line its facts came from:\n"
-    "Cause: <the change and what it broke> [CHG-id]\n"
-    "Page: <the team and its channel> [CHG-id]\n"
-    "First steps: <the first two runbook steps> [RB-id]"
-)
+SYSTEM_PROMPT = "\n".join([
+    "You are Tracepath, an incident-response assistant for on-call engineers. Answer from the evidence lines only. Always write exactly these three lines, whatever the question, and nothing else.",
+    "Line 1 starts with \"Cause:\". Name the change from the CHG line, with its label and service, and say what it broke. End the line with that CHG line's id in square brackets.",
+    "Line 2 starts with \"Page:\". Give the team and the channel from the CHG line. End the line with that CHG line's id in square brackets.",
+    "Line 3 starts with \"First steps:\". Give the first two steps from the RB line. End the line with that RB line's id in square brackets.",
+    "Copy each id exactly as it appears at the start of its evidence line.",
+])
+
+# Two worked examples from made-up incidents (ids 90 and 91, which no real evidence uses).
+# Without them qwen2.5:1.5b copied the format's placeholders or left out the ids; with them
+# every reply in a 62-question run passed the citation check. A reply that copies an
+# example cites an id that is not in the evidence, so the citation check rejects it.
+EXAMPLES = [
+    {"role": "user", "content": (
+        "Evidence:\n"
+        "[INC-90] SEV2 incident on loyalty: Points not credited after purchase. Customers see no loyalty points for orders placed since 09:00. Error: points job skipped: missing tier field.\n"
+        "[CHG-90] Change loy-31 (release) on loyalty-api (loyalty points and tiers): The release renamed the tier field, so the points job skipped every order. Owner and team to page: Loyalty (#loyalty-oncall).\n"
+        "[RB-90] Runbook \"Backfill a skipped batch job\", version 1. Steps: 1. Roll back the release that broke the job. 2. Re-run the job for the missed window. 3. Verify totals against orders. 4. Add an alarm on skipped records.\n"
+        "\n"
+        "Question (overview): customers aren't getting points for what they bought"
+    )},
+    {"role": "assistant", "content": (
+        "Cause: Release loy-31 on loyalty-api renamed the tier field, so the points job skipped every order [CHG-90]\n"
+        "Page: Loyalty in #loyalty-oncall [CHG-90]\n"
+        "First steps: Roll back the release that broke the job, then re-run the job for the missed window [RB-90]"
+    )},
+    {"role": "user", "content": (
+        "Evidence:\n"
+        "[INC-91] SEV2 incident on reviews: Product reviews fail to load. The reviews widget shows an error on every product page. Error: connection refused: reviews-db:5432.\n"
+        "[CHG-91] Change cfg-rev-4 (config) on reviews-api (customer product reviews): A config push pointed the service at a retired database host. Owner and team to page: Catalogue (#catalogue-oncall).\n"
+        "[RB-91] Runbook \"Revert a bad configuration\", version 1. Steps: 1. Revert the config to the previous version. 2. Restart the service. 3. Check the error rate. 4. Add a check for host names in config reviews.\n"
+        "\n"
+        "Question (owner): who should we page?"
+    )},
+    {"role": "assistant", "content": (
+        "Cause: Config change cfg-rev-4 on reviews-api pointed the service at a retired database host [CHG-91]\n"
+        "Page: Catalogue in #catalogue-oncall [CHG-91]\n"
+        "First steps: Revert the config to the previous version, then restart the service [RB-91]"
+    )},
+]
 
 
 def evidence_lines(ev):
@@ -72,7 +104,7 @@ def evidence_lines(ev):
 def build_messages(question, intent, ev):
     """Chat messages for the model; shared by the service and the browser demo."""
     user = f"Evidence:\n{evidence_lines(ev)}\n\nQuestion ({intent}): {question}"
-    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": SYSTEM_PROMPT}, *EXAMPLES, {"role": "user", "content": user}]
 
 
 CITATION = re.compile(r"\[((?:INC|CHG|RB)-\d+)\]")

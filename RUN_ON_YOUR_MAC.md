@@ -15,7 +15,7 @@ brew install ollama                 # optional: open-source LLM server
 cd tracepath                        # the repository
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest                    # 50 passed
+python -m pytest                    # 52 passed
 python -m tracepath.evaluate        # keyword 47/50, hybrid 48/50
 ./scripts/run_local.sh              # starts redis-server, ingest (:8001) and search (:8002)
 ```
@@ -51,7 +51,13 @@ It worked if the answer is three lines from the model, `Cause: ... [CHG-01]`,
 `Page: ...` and `First steps: ... [RB-01]`. If it starts with "This matches INC-01", the
 call failed or the reply did not cite the evidence, and the service fell back to the
 extractive answer; check that `ollama list` shows the model. Try a few questions before
-you rely on it. A larger model (`TRACEPATH_LLM_MODEL=qwen2.5:3b`) gives better wording
+you rely on it, or run all 62 at once:
+
+```bash
+python scripts/eval_llm.py --write     # about 2 minutes; saves every reply to data/llm_eval.json
+```
+
+A larger model (`TRACEPATH_LLM_MODEL=qwen2.5:3b`) gives better wording
 if your Mac can run it.
 
 ## 3. Optional: Docker

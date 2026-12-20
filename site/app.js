@@ -1,9 +1,13 @@
 // Tracepath live demo: loads the tracepath Python package into Pyodide and drives it.
-// Hybrid search embeds questions with MiniLM (transformers.js, model file from this repo);
+// Example questions use precomputed MiniLM vectors; the model itself (transformers.js, model
+// file from this repo) is downloaded only when a visitor types their own question;
 // the LLM prompt panel shows what the service sends to its open-source LLM.
 {
   const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
   const TRANSFORMERS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
+  // The plain CPU build of onnxruntime-web that transformers.js 4.3.2 ships with: 2.7 MB instead
+  // of 5.5 MB for the default WebGPU-capable build, and the same embeddings to five decimals.
+  const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/";
   const RB = "RB-01";
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -22,7 +26,10 @@
   let transcript = [];
   let T = null;              // transformers.js
   let embed = null;          // question -> 384-d vector
-  let embedState = "loading";
+  let embedState = "idle";     // idle -> loading -> ready | failed
+  let embedPromise = null;
+  let embedMB = 0;             // megabytes of the model downloaded so far
+  let pyInfo = null;           // {version, engine} once Python is ready
   let last = null;           // last answered {question, incident, intent}
 
   const setStatus = (text, cls) => {
@@ -107,7 +114,10 @@
   // from the evaluation set reuse their precomputed vectors.
   async function askPy(q, t) {
     let vec = null;
-    if (embed && !web.has_vector(q)) { try { vec = JSON.stringify(await embed(q)); } catch (e) { vec = null; } }
+    if (!web.has_vector(q)) {
+      if (embed) { try { vec = JSON.stringify(await embed(q)); } catch (e) { vec = null; } }
+      else wantEmbedder();   // answer now with keyword search; hybrid from the next question
+    }
     return JSON.parse(web.ask(q, t, vec));
   }
 
@@ -285,7 +295,7 @@
 
   async function boot() {
     const t0 = performance.now();
-    setStatus("Downloading the Python runtime (Pyodide, about 10 MB)…");
+    setStatus("Downloading the Python runtime (Pyodide, about 6 MB)…");
     await loadScript(PYODIDE + "pyodide.js");
     const py = await loadPyodide({ indexURL: PYODIDE });
     setStatus("Loading SQLite into Python…");
@@ -304,12 +314,12 @@
     for (const res of transcript) web.ask(res.question, res.thread_id);
     const status = JSON.parse(web.status(RB));
     const secs = ((performance.now() - t0) / 1000).toFixed(1);
-    const live = () => `Live: Python ${py.version} in your browser · ${status.engine} · ` + (
-      embedState === "ready" ? "hybrid search with MiniLM embeddings" :
-      embedState === "loading" ? "keyword search while the embedding model loads" :
-      "keyword search (the embedding model could not load)");
+    pyInfo = { version: py.version, engine: status.engine };
     setStatus(live() + ` · ready in ${secs} s`, "ok");
-    loadEmbedder().then(() => setStatus(live(), "ok"));
+    // Fetch the model right away only on a fast connection; otherwise when the visitor starts typing.
+    const net = navigator.connection;
+    if (net && !net.saveData && net.downlink >= 5) wantEmbedder();
+    $("q").addEventListener("focus", wantEmbedder, { once: true });
     for (const id of ["askBtn", "publish", "stale", "askFix", "restart", "rerun"]) $(id).disabled = false;
     const lastRes = transcript[transcript.length - 1];
     last = { question: lastRes.question, incident: lastRes.incident, intent: lastRes.intent };
@@ -325,15 +335,41 @@
       // A path keeps the tokenizer check on this site, including GitHub Pages subpaths.
       T.env.localModelPath = new URL("models/", location.href).pathname;
       T.env.allowRemoteModels = false;
+      T.env.backends.onnx.wasm.wasmPaths = { mjs: ORT + "ort-wasm-simd-threaded.mjs", wasm: ORT + "ort-wasm-simd-threaded.wasm" };
     }
     return T;
+  }
+
+  function live() {
+    return `Live: Python ${pyInfo.version} in your browser · ${pyInfo.engine} · ` + (
+      embedState === "ready" ? "hybrid search with MiniLM embeddings" :
+      embedState === "loading" ? `hybrid search for the examples · loading MiniLM for your own questions (${embedMB} MB of about 23)` :
+      embedState === "idle" ? "hybrid search for the examples · MiniLM loads when you type your own question" :
+      "hybrid search for the examples · keyword search for your own questions (MiniLM could not load)");
+  }
+
+  function wantEmbedder() {
+    if (!embedPromise) {
+      embedState = "loading";
+      if (pyInfo) setStatus(live(), "ok");
+      embedPromise = loadEmbedder().then(() => { if (pyInfo) setStatus(live(), "ok"); });
+    }
+    return embedPromise;
   }
 
   // MiniLM from this repository (models/minilm), the same file the Python service uses.
   async function loadEmbedder() {
     try {
       await transformers();
-      const fe = await T.pipeline("feature-extraction", "minilm", { dtype: "q8", local_files_only: true });
+      const fe = await T.pipeline("feature-extraction", "minilm", {
+        dtype: "q8", local_files_only: true, device: "wasm",
+        progress_callback: (p) => {
+          if (p.status === "progress" && p.file && p.file.endsWith(".onnx")) {
+            const mb = Math.round((p.loaded || 0) / 1e6);
+            if (mb !== embedMB) { embedMB = mb; if (pyInfo && embedState === "loading") setStatus(live(), "ok"); }
+          }
+        },
+      });
       embed = async (q) => Array.from((await fe(q, { pooling: "mean", normalize: true })).data);
       await embed("warm up");
       embedState = "ready";
@@ -347,7 +383,9 @@
   function showPrompt() {
     if (!web || !last) return;
     const msgs = JSON.parse(web.llm_messages(last.question, last.incident, last.intent));
-    $("promptText").textContent = msgs.map((m) => m.role.toUpperCase() + "\n" + m.content).join("\n\n");
+    const label = (m, i) => i === 0 ? "SYSTEM" : i === msgs.length - 1 ? "THIS QUESTION" :
+      m.role === "user" ? "WORKED EXAMPLE (made-up incident)" : "EXAMPLE ANSWER";
+    $("promptText").textContent = msgs.map((m, i) => label(m, i) + "\n" + m.content).join("\n\n");
     $("promptFor").textContent = last.incident;
   }
 

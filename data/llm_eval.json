@@ -1,0 +1,569 @@
+{
+ "model": "qwen2.5:1.5b",
+ "run_at": "2026-12-20 12:49 UTC",
+ "questions": 62,
+ "accepted": 62,
+ "format": 62,
+ "team": 62,
+ "first_step": 52,
+ "replies": [
+  {
+   "id": "Q-01",
+   "seconds": 4.4,
+   "reply": "Cause: Release pay-204 on payments-gateway lost the per-attempt deadline, causing retries to be unbounded [CHG-01]\nPage: Payments Platform in #payments-oncall [CHG-01]\nFirst steps: Restore the per-attempt deadline and a total retry budget, then confirm connection-pool utilisation falls before re-enabling retries [RB-01]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-02",
+   "seconds": 1.5,
+   "reply": "Cause: Client certificate for the acquirer connection expired at 00:00 UTC [CHG-02]\nPage: Payments Platform in #payments-oncall [CHG-02]\nFirst steps: Issue a new certificate from the internal CA, upload it to the secret store, restart the affected pods, and verify the handshake with openssl s_client [RB-03]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-03",
+   "seconds": 1.4,
+   "reply": "Cause: Release ledger-88 on ledger stopped checking the business key before applying credits, leading to duplicate refunds [CHG-03]\nPage: Payments Platform in #payments-oncall [CHG-03]\nFirst steps: Pause the consumer or job that is producing duplicates, then restore business-key deduplication or idempotency keys [RB-06]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-04",
+   "seconds": 1.6,
+   "reply": "Cause: New node image 2026.04 on auth (sign-in, mfa and token issuing) shipped with NTP disabled and clocks drifted 40 seconds [CHG-04]\nPage: Identity in #identity-oncall [CHG-04]\nFirst steps: Check the time daemon on the affected nodes, then re-enable NTP and force a sync [RB-12]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-05",
+   "seconds": 1.2,
+   "reply": "Cause: Holiday sale traffic was six times normal and email consumers were not scaled [CHG-05]\nPage: Messaging in #messaging-oncall [CHG-05]\nFirst steps: Compare lag growth with the input rate, then scale consumer replicas and partitions [RB-08]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-06",
+   "seconds": 1.5,
+   "reply": "Cause: Change to snapshot naming on search-311 broke the incremental index refresh [CHG-06]\nPage: Search & Discovery in #search-oncall [CHG-06]\nFirst steps: Pause incremental index updates, restore the latest good snapshot into a new index, reindex changes made since the snapshot, swap the search alias to the new index [RB-11]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": false
+  },
+  {
+   "id": "Q-07",
+   "seconds": 1.5,
+   "reply": "Cause: Release cart-57 on cart set the guest cookie to SameSite=Strict, which is not sent on login redirect [CHG-07]\nPage: Checkout Experience in #checkout-oncall [CHG-07]\nFirst steps: Confirm the error rate rose when the release went out, then roll back to the previous version with the deploy tool [RB-02]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-08",
+   "seconds": 1.7,
+   "reply": "Cause: Change cfg-api-19 on api-gateway pushed the partner rate limit to 10 requests per second instead of 100 [CHG-08]\nPage: Edge & Media in #edge-oncall [CHG-08]\nFirst steps: Compare the live limit with the intended value, then roll back the rate-limit configuration, reset the limiter buckets, and add validation for limit changes [RB-13]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-09",
+   "seconds": 1.5,
+   "reply": "Cause: TTL change media-12 on cdn-media raised the TTL to 24 hours without versioned image URLs [CHG-09]\nPage: Edge & Media in #edge-oncall [CHG-09]\nFirst steps: Invalidate the affected paths and move to versioned asset URLs, then lower the TTL on HTML [RB-21]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": false
+  },
+  {
+   "id": "Q-10",
+   "seconds": 1.4,
+   "reply": "Cause: Schema migration inv-140 on inventory added a table lock on stock_levels during peak hours, causing timeouts [CHG-10]\nPage: Fulfilment in #fulfilment-oncall [CHG-10]\nFirst steps: Find and kill the blocking migration session, then roll back the migration [RB-18]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-11",
+   "seconds": 1.3,
+   "reply": "Cause: Host-7 crashed mid-run and never released the scheduler lock [CHG-11]\nPage: Fulfilment in #fulfilment-oncall [CHG-11]\nFirst steps: Confirm the lock holder is gone, then release the lock, manually trigger the job, and give the lock a lease TTL [RB-22]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-12",
+   "seconds": 1.6,
+   "reply": "Cause: Change mapi-77 on mobile-api removed the badge field from the feed response, causing a NullPointerException at FeedCard.bind (badge) [CHG-12]\nPage: Mobile Platform in #mobile-oncall [CHG-12]\nFirst steps: Confirm the error rate rose when the release went out, then roll back to the previous version with the deploy tool [RB-02]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-13",
+   "seconds": 1.1,
+   "reply": "Cause: Primary SMS vendor had a regional outage [CHG-13]\nPage: Messaging in #messaging-oncall [CHG-13]\nFirst steps: Check the provider status page, then shift routing weight to the secondary provider [RB-10]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-14",
+   "seconds": 1.6,
+   "reply": "Cause: Change recs-203 on recommendations (personalised product recommendations) added an in-process embedding cache with no eviction, leading to a growing heap usage [CHG-14]\nPage: Search & Discovery in #search-oncall [CHG-14]\nFirst steps: Capture a heap dump from a growing instance, then restart instances on a rolling schedule to buy time [RB-16]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-15",
+   "seconds": 1.3,
+   "reply": "Cause: Secret rotation for the webhook signing key was not updated in the secret store [CHG-15]\nPage: Payments Platform in #payments-oncall [CHG-15]\nFirst steps: Compare the secret version at the provider with the secret store, then deploy the correct signing secret [RB-19]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-16",
+   "seconds": 1.5,
+   "reply": "Cause: Change sessions-31 on sessions raised the session TTL from 1 day to 30 days, causing Redis to refuse writes [CHG-16]\nPage: Identity in #identity-oncall [CHG-16]\nFirst steps: Check maxmemory and eviction policy, then switch to volatile-lru and lower key TTLs [RB-23]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": false
+  },
+  {
+   "id": "Q-17",
+   "seconds": 1.9,
+   "reply": "Cause: New order-audit code path opens a connection but does not close it on error, leading to a hanging checkout request [CHG-17]\nPage: Checkout Experience in #checkout-oncall [CHG-17]\nFirst steps: Find leaked or long-held connections in the pool metrics, then raise the pool size temporarily within the database max_connections, recycle pods one by one to release held connections, and fix the leaking code path [RB-04]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-18",
+   "seconds": 2.0,
+   "reply": "Cause: Gateway pay-210 added fx_rate to events before the ledger consumer understood it [CHG-18]\nPage: Payments Platform in #payments-oncall [CHG-18]\nFirst steps: Inspect DLQ messages for schema or parsing errors, then deploy a consumer fix or skip messages that can never succeed [RB-05]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-19",
+   "seconds": 1.9,
+   "reply": "Cause: Config change cfg-auth-7 on auth pointed to a signing key that was never created [CHG-19]\nPage: Identity in #identity-oncall [CHG-19]\nFirst steps: Diff the current and previous config versions, then revert the config, restart the service, and confirm readiness [RB-15]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-20",
+   "seconds": 1.5,
+   "reply": "Cause: Primary email provider outage on email-notifications [CHG-20]\nPage: Messaging in #messaging-oncall [CHG-20]\nFirst steps: Check the provider status page, then shift routing weight to the secondary provider [RB-10]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-21",
+   "seconds": 1.6,
+   "reply": "Cause: Node-local DNS crashed on half of the indexer nodes [CHG-21]\nPage: Search & Discovery in #search-oncall [CHG-21]\nFirst steps: Check resolver and node-local DNS health, then restart node-local DNS and flush caches [RB-17]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-22",
+   "seconds": 2.1,
+   "reply": "Cause: Viral product launch on inventory concentrated writes on one partition key, causing DynamoDB to throttle writes [CHG-22]\nPage: Fulfilment in #fulfilment-oncall [CHG-22]\nFirst steps: Identify the hot partition key, switch the table to on-demand capacity, and shard the hot key with a suffix [RB-20]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-23",
+   "seconds": 1.4,
+   "reply": "Cause: Rotation of carrier signing secret caused the webhook to be rejected [CHG-23]\nPage: Fulfilment in #fulfilment-oncall [CHG-23]\nFirst steps: Compare the secret version at the provider with the secret store, then deploy the correct signing secret [RB-19]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-24",
+   "seconds": 1.5,
+   "reply": "Cause: Disk space filled on the origin server for thumbnail cache [CHG-24]\nPage: Edge & Media in #edge-oncall [CHG-24]\nFirst steps: Find the files or logs driving disk growth, then rotate and compress logs, or expand the volume, and restart writers and clear read-only blocks [RB-14]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-25",
+   "seconds": 1.6,
+   "reply": "Cause: Route table change gw-88 on api-gateway sent traffic to a retired upstream [CHG-25]\nPage: Edge & Media in #edge-oncall [CHG-25]\nFirst steps: Confirm the error rate rose when the release went out, then roll back to the previous version with the deploy tool [RB-02]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-26",
+   "seconds": 1.4,
+   "reply": "Cause: Flag order_history_v2 was enabled for iOS before the backend migration was complete [CHG-26]\nPage: Mobile Platform in #mobile-oncall [CHG-26]\nFirst steps: Identify the flag in the flag service, then disable it for every cohort [RB-09]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-27",
+   "seconds": 1.7,
+   "reply": "Cause: Release recs-207 on recommendations removed the user segment from the cache key [CHG-27]\nPage: Search & Discovery in #search-oncall [CHG-27]\nFirst steps: Identify the bad cache keys by prefix, then purge them by bumping the key version [RB-07]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-28",
+   "seconds": 1.8,
+   "reply": "Cause: Promo cache was warmed from a stale snapshot, so new promo codes were missing [CHG-28]\nPage: Checkout Experience in #checkout-oncall [CHG-28]\nFirst steps: Identify the bad cache keys by prefix, then purge them by bumping the key version [RB-07]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-29",
+   "seconds": 1.8,
+   "reply": "Cause: Change pay-215 on payments-gateway stopped sending the idempotency key to the acquirer [CHG-29]\nPage: Payments Platform in #payments-oncall [CHG-29]\nFirst steps: Pause the consumer or job that is producing duplicates, then restore business-key deduplication or idempotency keys [RB-06]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-30",
+   "seconds": 1.5,
+   "reply": "Cause: Bot traffic created millions of anonymous sessions, leading to high session store latency [CHG-30]\nPage: Identity in #identity-oncall [CHG-30]\nFirst steps: Check maxmemory and eviction policy, switch to volatile-lru and lower key TTLs, scale the Redis memory tier [RB-23]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": false
+  },
+  {
+   "id": "Q-31",
+   "seconds": 1.6,
+   "reply": "Cause: The sent-message dedup table was disabled to cut database load, leading to duplicate emails being sent [CHG-31]\nPage: Messaging in #messaging-oncall [CHG-31]\nFirst steps: Pause the consumer or job that is producing duplicates, then restore business-key deduplication or idempotency keys, and reconcile and reverse the duplicated records [RB-06]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-32",
+   "seconds": 1.2,
+   "reply": "Cause: Full day of tracking updates sent at once by carrier [CHG-32]\nPage: Messaging in #messaging-oncall [CHG-32]\nFirst steps: Compare lag growth with input rate, then scale consumer replicas and partitions [RB-08]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-33",
+   "seconds": 1.5,
+   "reply": "Cause: Change search-318 on search-api lost the total timeout for the retry policy [CHG-33]\nPage: Search & Discovery in #search-oncall [CHG-33]\nFirst steps: Restore the per-attempt deadline and a total retry budget, then confirm connection-pool utilisation falls before re-enabling retries [RB-01]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-34",
+   "seconds": 1.6,
+   "reply": "Cause: Change wms-9 on inventory sent warehouse_id as a string, causing schema errors [CHG-34]\nPage: Fulfilment in #fulfilment-oncall [CHG-34]\nFirst steps: Inspect DLQ messages for schema or parsing errors, then deploy a consumer fix or skip messages that can never succeed [RB-05]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-35",
+   "seconds": 1.4,
+   "reply": "Cause: Corporate resolver change forwarder for carrier's domain dropped the forwarder for the carrier's domain [CHG-35]\nPage: Fulfilment in #fulfilment-oncall [CHG-35]\nFirst steps: Check resolver and node-local DNS health, then restart node-local DNS and flush caches [RB-17]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-36",
+   "seconds": 1.4,
+   "reply": "Cause: HTML was cached for an hour on the CDN while bundle names changed [CHG-36]\nPage: Edge & Media in #edge-oncall [CHG-36]\nFirst steps: Invalidate the affected paths, then move to versioned asset URLs, and lower the TTL on HTML [RB-21]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": false
+  },
+  {
+   "id": "Q-37",
+   "seconds": 1.3,
+   "reply": "Cause: Intermediate certificate in the edge chain expired [CHG-37]\nPage: Edge & Media in #edge-oncall [CHG-37]\nFirst steps: Issue a new certificate from the internal CA, then upload it to the secret store and restart the affected pods [RB-03]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-38",
+   "seconds": 1.6,
+   "reply": "Cause: New personalisation query in mapi-81 on mobile-api holds connections during remote calls, causing timeouts [CHG-38]\nPage: Mobile Platform in #mobile-oncall [CHG-38]\nFirst steps: Find and raise the pool size temporarily within the database max_connections, then recycle pods one by one to release held connections [RB-04]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": false
+  },
+  {
+   "id": "Q-39",
+   "seconds": 1.3,
+   "reply": "Cause: An index was added with a blocking ALTER during business hours, causing the ledger database to show lock waits [CHG-39]\nPage: Payments Platform in #payments-oncall [CHG-39]\nFirst steps: Find and kill the blocking migration session, then roll back the migration [RB-18]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-40",
+   "seconds": 1.5,
+   "reply": "Cause: Rate limit configuration cfg-auth-9 on auth (sign-in, mfa and token issuing) was lowered to 5 per minute per IP, hitting shared office NATs [CHG-40]\nPage: Identity in #identity-oncall [CHG-40]\nFirst steps: Roll back the rate-limit configuration, then reset the limiter buckets [RB-13]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": false
+  },
+  {
+   "id": "Q-41",
+   "seconds": 1.5,
+   "reply": "Cause: Termination of worker-3 during the job kept the lock, preventing the job from being released [CHG-41]\nPage: Search & Discovery in #search-oncall [CHG-41]\nFirst steps: Confirm the lock holder is gone, then release the lock, manually trigger the job, and give the lock a lease TTL [RB-22]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-42",
+   "seconds": 1.6,
+   "reply": "Cause: Config change cfg-cart-12 on cart removed the pricing endpoint setting, causing the cart service to fail readiness [CHG-42]\nPage: Checkout Experience in #checkout-oncall [CHG-42]\nFirst steps: Diff the current and previous config versions, then revert the config, restart the service, and confirm readiness [RB-15]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-43",
+   "seconds": 1.3,
+   "reply": "Cause: Flag change flag-address_autocomplete on checkout enabled the address autocomplete feature for all regions [CHG-43]\nPage: Checkout Experience in #checkout-oncall [CHG-43]\nFirst steps: Identify the flag in the flag service, then disable it for every cohort [RB-09]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-44",
+   "seconds": 1.5,
+   "reply": "Cause: Debug logging left on after an investigation filled the disks [CHG-44]\nPage: Search & Discovery in #search-oncall [CHG-44]\nFirst steps: Find the files or logs driving disk growth, then rotate and compress logs, or expand the volume, and restart writers and clear read-only blocks [RB-14]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-45",
+   "seconds": 1.5,
+   "reply": "Cause: Change pay-221 on payments-gateway kept full HTTP response bodies in memory, leading to OOMKilled [CHG-45]\nPage: Payments Platform in #payments-oncall [CHG-45]\nFirst steps: Capture a heap dump from a growing instance, then restart instances on a rolling schedule to buy time [RB-16]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-46",
+   "seconds": 1.7,
+   "reply": "Cause: Change campaign send on email-notifications used one partition key for every send, leading to throttling on the send-log table [CHG-46]\nPage: Messaging in #messaging-oncall [CHG-46]\nFirst steps: Identify the hot partition key, then switch the table to on-demand capacity and shard the hot key with a suffix [RB-20]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-47",
+   "seconds": 1.3,
+   "reply": "Cause: Pods were scheduled onto hosts with a broken time daemon, causing clock skew [CHG-47]\nPage: Identity in #identity-oncall [CHG-47]\nFirst steps: Check the time daemon on the affected nodes, then re-enable NTP and force a sync [RB-12]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-48",
+   "seconds": 1.7,
+   "reply": "Cause: Edge cache rule gw-91 on api-gateway for /v2/catalogue did not vary on auth, leading to cached responses without the auth header [CHG-48]\nPage: Edge & Media in #edge-oncall [CHG-48]\nFirst steps: Identify the bad cache keys by prefix, then purge them by bumping the key version [RB-07]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-49",
+   "seconds": 1.7,
+   "reply": "Cause: Retry wrapper around label creation without an idempotency key was added to ship-63 [CHG-49]\nPage: Fulfilment in #fulfilment-oncall [CHG-49]\nFirst steps: Pause the consumer or job that is producing duplicates, then restore business-key deduplication or idempotency keys, and reconcile and reverse the duplicated records [RB-06]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "Q-50",
+   "seconds": 1.5,
+   "reply": "Cause: The profile client retries without backoff or deadline, leading to a timeout on the profile service [CHG-50]\nPage: Mobile Platform in #mobile-oncall [CHG-50]\nFirst steps: Restore the per-attempt deadline and a total retry budget, then confirm connection-pool utilisation falls before re-enabling retries [RB-01]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "INC-01:cause",
+   "seconds": 1.5,
+   "reply": "Cause: The gateway client lost its per-attempt deadline, leading to unbounded retries [CHG-01]\nPage: Payments Platform in #payments-oncall [CHG-01]\nFirst steps: Restore the per-attempt deadline and a total retry budget, then confirm connection-pool utilisation falls before re-enabling retries [RB-01]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "INC-01:owner",
+   "seconds": 1.2,
+   "reply": "Cause: Gateway client lost its per-attempt deadline, so retries became unbounded [CHG-01]\nPage: Payments Platform in #payments-oncall [CHG-01]\nFirst steps: Restore the per-attempt deadline and a total retry budget, then confirm connection-pool utilisation falls before re-enabling retries [RB-01]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "INC-01:recover",
+   "seconds": 1.2,
+   "reply": "Cause: Gateway client lost its per-attempt deadline, leading to unbounded retries [CHG-01]\nPage: Payments Platform in #payments-oncall [CHG-01]\nFirst steps: Restore the per-attempt deadline and a total retry budget, then confirm connection-pool utilisation falls before re-enabling retries [RB-01]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "INC-13:cause",
+   "seconds": 1.4,
+   "reply": "Cause: The primary SMS vendor had a regional outage [CHG-13]\nPage: Messaging in #messaging-oncall [CHG-13]\nFirst steps: Check the provider status page, shift routing weight to the secondary provider, resend messages that failed during the outage, then shift back after the primary recovers [RB-10]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "INC-13:owner",
+   "seconds": 1.0,
+   "reply": "Cause: Provider outage on primary SMS vendor for sms-notifications [CHG-13]\nPage: Messaging in #messaging-oncall [CHG-13]\nFirst steps: Check the provider status page, then shift routing weight to the secondary provider [RB-10]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "INC-13:recover",
+   "seconds": 1.2,
+   "reply": "Cause: Provider outage on primary SMS vendor [CHG-13]\nPage: Messaging in #messaging-oncall [CHG-13]\nFirst steps: Check the provider status page, shift routing weight to the secondary provider, resend messages that failed during the outage, then shift back after the primary recovers [RB-10]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "INC-28:cause",
+   "seconds": 1.3,
+   "reply": "Cause: Promo cache was warmed from a stale snapshot, missing new codes [CHG-28]\nPage: Checkout Experience in #checkout-oncall [CHG-28]\nFirst steps: Identify bad cache keys by prefix, then purge them by bumping the key version, then warm the cache from the source of truth [RB-07]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": false
+  },
+  {
+   "id": "INC-28:owner",
+   "seconds": 1.1,
+   "reply": "Cause: Promo cache was warmed from a stale snapshot, so new codes were missing [CHG-28]\nPage: Checkout Experience in #checkout-oncall [CHG-28]\nFirst steps: Identify the bad cache keys by prefix, then purge them by bumping the key version [RB-07]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "INC-28:recover",
+   "seconds": 1.1,
+   "reply": "Cause: Promo cache was warmed from a stale snapshot, so new codes were missing [CHG-28]\nPage: Checkout Experience in #checkout-oncall [CHG-28]\nFirst steps: Identify the bad cache keys by prefix, then purge them by bumping the key version [RB-07]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "INC-40:cause",
+   "seconds": 1.5,
+   "reply": "Cause: The login rate limit was lowered to 5 per minute per IP, which hits shared office NATs [CHG-40]\nPage: Identity in #identity-oncall [CHG-40]\nFirst steps: Compare the live limit with the intended value, then roll back the rate-limit configuration [RB-13]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": true
+  },
+  {
+   "id": "INC-40:owner",
+   "seconds": 1.4,
+   "reply": "Cause: Change cfg-auth-9 on auth (sign-in, mfa and token issuing) lowered the login rate limit to 5 per minute per IP, which hits shared office NATs [CHG-40]\nPage: Identity in #identity-oncall [CHG-40]\nFirst steps: Roll back the rate-limit configuration, then reset the limiter buckets [RB-13]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": false
+  },
+  {
+   "id": "INC-40:recover",
+   "seconds": 1.1,
+   "reply": "Cause: Rate limit configuration cfg-auth-9 on auth was lowered to 5 per minute per IP, hitting shared office NATs [CHG-40]\nPage: Identity in #identity-oncall [CHG-40]\nFirst steps: Roll back the rate-limit configuration, then reset the limiter buckets [RB-13]",
+   "accepted": true,
+   "format": true,
+   "team": true,
+   "first_step": false
+  }
+ ]
+}

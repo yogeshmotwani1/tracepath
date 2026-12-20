@@ -1,14 +1,14 @@
 {
- "run_at": "2026-12-20 09:54 UTC",
+ "run_at": "2026-12-20 11:44 UTC",
  "python": "3.13",
- "passed": 50,
- "total": 50,
+ "passed": 52,
+ "total": 52,
  "tests": [
   {
    "file": "test_cache.py",
    "name": "test_sixteen_concurrent_identical_requests_make_one_call",
    "status": "passed",
-   "seconds": 0.204
+   "seconds": 0.205
   },
   {
    "file": "test_cache.py",
@@ -32,7 +32,7 @@
    "file": "test_cache.py",
    "name": "test_assistant_coalesces_concurrent_identical_questions",
    "status": "passed",
-   "seconds": 0.216
+   "seconds": 0.222
   },
   {
    "file": "test_cache.py",
@@ -50,7 +50,7 @@
    "file": "test_conversation.py",
    "name": "test_follow_ups_stay_on_the_same_incident",
    "status": "passed",
-   "seconds": 0.011
+   "seconds": 0.01
   },
   {
    "file": "test_conversation.py",
@@ -62,31 +62,31 @@
    "file": "test_conversation.py",
    "name": "test_threads_are_independent",
    "status": "passed",
-   "seconds": 0.01
+   "seconds": 0.011
   },
   {
    "file": "test_conversation.py",
    "name": "test_owner_answer_points_at_team_that_owns_the_change",
    "status": "passed",
-   "seconds": 0.01
+   "seconds": 0.013
   },
   {
    "file": "test_conversation.py",
    "name": "test_conversation_eval_runs",
    "status": "passed",
-   "seconds": 0.084
+   "seconds": 0.08
   },
   {
    "file": "test_embeddings.py",
    "name": "test_tokenizer_matches_transformers_js",
    "status": "passed",
-   "seconds": 0.012
+   "seconds": 0.019
   },
   {
    "file": "test_embeddings.py",
    "name": "test_minilm_embeddings_are_unit_length_and_semantic",
    "status": "passed",
-   "seconds": 0.137
+   "seconds": 0.248
   },
   {
    "file": "test_embeddings.py",
@@ -104,7 +104,7 @@
    "file": "test_embeddings.py",
    "name": "test_hybrid_beats_keyword_on_held_out_questions",
    "status": "passed",
-   "seconds": 0.116
+   "seconds": 0.109
   },
   {
    "file": "test_embeddings.py",
@@ -116,13 +116,13 @@
    "file": "test_embeddings.py",
    "name": "test_hybrid_conversations",
    "status": "passed",
-   "seconds": 0.09
+   "seconds": 0.091
   },
   {
    "file": "test_events.py",
    "name": "test_newer_version_changes_the_answer",
    "status": "passed",
-   "seconds": 0.011
+   "seconds": 0.013
   },
   {
    "file": "test_events.py",
@@ -140,7 +140,7 @@
    "file": "test_events.py",
    "name": "test_restart_rebuilds_index_by_replaying_the_log",
    "status": "passed",
-   "seconds": 0.021
+   "seconds": 0.022
   },
   {
    "file": "test_events.py",
@@ -152,7 +152,7 @@
    "file": "test_llm.py",
    "name": "test_request_and_grounded_reply",
    "status": "passed",
-   "seconds": 0.52
+   "seconds": 0.525
   },
   {
    "file": "test_llm.py",
@@ -164,73 +164,85 @@
    "file": "test_llm.py",
    "name": "test_falls_back_when_reply_cites_nothing",
    "status": "passed",
-   "seconds": 0.512
+   "seconds": 0.513
   },
   {
    "file": "test_llm.py",
    "name": "test_falls_back_when_reply_cites_an_unknown_id",
    "status": "passed",
-   "seconds": 0.513
+   "seconds": 0.515
+  },
+  {
+   "file": "test_llm.py",
+   "name": "test_falls_back_when_reply_copies_the_worked_example",
+   "status": "passed",
+   "seconds": 0.514
+  },
+  {
+   "file": "test_llm.py",
+   "name": "test_example_ids_never_appear_in_real_evidence",
+   "status": "passed",
+   "seconds": 0.0
   },
   {
    "file": "test_llm.py",
    "name": "test_falls_back_when_no_server",
    "status": "passed",
-   "seconds": 0.011
+   "seconds": 0.012
   },
   {
    "file": "test_llm.py",
    "name": "test_messages_are_shared_with_the_browser",
    "status": "passed",
-   "seconds": 0.008
+   "seconds": 0.009
   },
   {
    "file": "test_postmortems.py",
    "name": "test_dataset_is_real_and_linked",
    "status": "passed",
-   "seconds": 0.0
+   "seconds": 0.001
   },
   {
    "file": "test_postmortems.py",
    "name": "test_postmortem_search_keyword_and_hybrid",
    "status": "passed",
-   "seconds": 0.054
+   "seconds": 0.057
   },
   {
    "file": "test_postmortems.py",
    "name": "test_answers_include_similar_public_postmortems",
    "status": "passed",
-   "seconds": 0.012
+   "seconds": 0.015
   },
   {
    "file": "test_postmortems.py",
    "name": "test_unmatched_question_falls_back_to_public_postmortems",
    "status": "passed",
-   "seconds": 0.011
+   "seconds": 0.012
   },
   {
    "file": "test_redis_streams.py",
    "name": "test_client_round_trips_and_errors",
    "status": "passed",
-   "seconds": 0.117
+   "seconds": 0.168
   },
   {
    "file": "test_redis_streams.py",
    "name": "test_consumer_group_applies_acks_and_ignores_stale",
    "status": "passed",
-   "seconds": 0.13
+   "seconds": 0.129
   },
   {
    "file": "test_redis_streams.py",
    "name": "test_restart_replays_the_stream",
    "status": "passed",
-   "seconds": 0.137
+   "seconds": 0.141
   },
   {
    "file": "test_redis_streams.py",
    "name": "test_services_over_redis",
    "status": "passed",
-   "seconds": 0.227
+   "seconds": 0.111
   },
   {
    "file": "test_retrieval.py",
@@ -242,19 +254,19 @@
    "file": "test_retrieval.py",
    "name": "test_checkout_timeout_walks_graph_to_release_team_and_runbook",
    "status": "passed",
-   "seconds": 0.01
+   "seconds": 0.009
   },
   {
    "file": "test_retrieval.py",
    "name": "test_held_out_questions_meet_regression_floor",
    "status": "passed",
-   "seconds": 0.037
+   "seconds": 0.038
   },
   {
    "file": "test_retrieval.py",
    "name": "test_python_bm25_fallback_matches_fts5",
    "status": "passed",
-   "seconds": 0.06
+   "seconds": 0.055
   },
   {
    "file": "test_retrieval.py",
@@ -272,37 +284,37 @@
    "file": "test_retrieval.py",
    "name": "test_off_topic_questions_return_no_match",
    "status": "passed",
-   "seconds": 0.009
+   "seconds": 0.01
   },
   {
    "file": "test_services.py",
    "name": "test_ask_endpoint",
    "status": "passed",
-   "seconds": 0.102
+   "seconds": 0.11
   },
   {
    "file": "test_services.py",
    "name": "test_runbook_update_flows_from_ingest_to_search",
    "status": "passed",
-   "seconds": 0.107
+   "seconds": 0.114
   },
   {
    "file": "test_services.py",
    "name": "test_stale_event_is_ignored_by_search",
    "status": "passed",
-   "seconds": 0.105
+   "seconds": 0.115
   },
   {
    "file": "test_services.py",
    "name": "test_search_service_restart_replays_log",
    "status": "passed",
-   "seconds": 0.206
+   "seconds": 0.225
   },
   {
    "file": "test_services.py",
    "name": "test_ingest_validation",
    "status": "passed",
-   "seconds": 0.096
+   "seconds": 0.108
   }
  ]
 }

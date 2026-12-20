@@ -7,8 +7,10 @@ citations. Follow-up questions ("what caused it?", "who should we page?") stay o
 incident until you clearly move to a new one.
 
 **Live demo: https://yogeshmotwani1.github.io/tracepath/** — the page loads this repository's Python package into your
-browser with Pyodide and embeds your question with MiniLM via transformers.js. For each
-answer it also shows the exact prompt the search service sends to its open-source LLM.
+browser with Pyodide (about 6 MB the first time, then cached). The example questions use
+precomputed MiniLM vectors; the model (about 19 MB to download) loads only when you type your own
+question, and until then your questions use keyword search. For each answer the page shows
+the exact prompt the search service sends to its open-source LLM.
 
 Everything here is open source: Python, SQLite FTS5, Flask, Redis Streams, onnxruntime,
 Ollama, all-MiniLM-L6-v2 and Qwen2.5-1.5B-Instruct (both Apache-2.0).
@@ -77,8 +79,9 @@ Two knowledge sources:
    `OpenLLMAnswerer` (`TRACEPATH_ANSWERER=llm`) sends the evidence, one line per id, to
    any OpenAI-compatible chat endpoint serving an open model, by default Ollama with
    `qwen2.5:1.5b`, at temperature 0, and asks for three cited lines: cause, team to page,
-   first steps. It keeps the reply only if it cites at least one evidence id and every id
-   it cites is in the evidence; otherwise, or if the call fails, it returns the extractive
+   first steps. Two worked examples from made-up incidents (ids 90 and 91) show the
+   format. It keeps the reply only if it cites at least one evidence id and every id it
+   cites is in the evidence; otherwise, or if the call fails, it returns the extractive
    answer. The website shows this prompt for each answer but does not run a model: an
    8-bit Qwen2.5-0.5B build tested in the browser ignored the evidence and the format.
 6. **Cache.** A thread-safe, single-flight cache: concurrent identical questions wait for
@@ -112,6 +115,19 @@ Public post-mortem search, 20 symptom-style questions: keyword 20/20 first, hybr
 first, vector-only 19/20. These questions were written by the same author as the
 summaries, so they are easier than real-world phrasing; treat that result as a smoke test.
 
+Open-source LLM answers (`python scripts/eval_llm.py`), qwen2.5:1.5b on Ollama, the 50
+questions above plus 12 follow-ups, run once:
+
+| Prompt | Passed the citation check | Three-line format | Right team to page | Runbook's first step |
+| --- | --- | --- | --- | --- |
+| Format with placeholders, before | 5 / 62 | 54 / 62 | 49 / 62 | 37 / 62 |
+| **Instructions + two worked examples, after** | **62 / 62** | **62 / 62** | **62 / 62** | **52 / 62** |
+
+The first prompt showed the format as `Cause: <the change and what it broke> [CHG-id]`, and
+the model often copied the placeholder or wrote `[CHG-id]` literally. About 2 s per answer on
+a Mac. Reading the replies, two of 62 cause lines were slightly wrong (an invented service
+name, a garbled sentence); the citation check does not catch that kind of error.
+
 Determinism note: the quantised model picks activation scales per batch, so batching texts
 together changed their vectors slightly and moved the hybrid score between runs. Every
 text is now embedded on its own, which is deterministic and matches transformers.js.
@@ -120,7 +136,7 @@ text is now embedded on its own, which is deterministic and matches transformers
 
 ```bash
 pip install -r requirements.txt
-python -m pytest                   # 50 tests (the Redis tests need redis-server installed)
+python -m pytest                   # 52 tests (the Redis tests need redis-server installed)
 python -m tracepath.evaluate       # evaluation summary
 ./scripts/run_local.sh             # both services, on Redis Streams if redis-server is installed
 curl -s localhost:8002/ask -H 'content-type: application/json' \
@@ -155,13 +171,14 @@ Rebuild the data: `python scripts/build_dataset.py`, `python scripts/build_postm
 
 ## Tests
 
-50 pytest tests cover keyword, vector and hybrid retrieval and their regression floors,
+52 pytest tests cover keyword, vector and hybrid retrieval and their regression floors,
 FTS5/Python parity, tokenizer parity with transformers.js, intent handling, follow-ups and
 topic switches, the single-flight cache (16 concurrent identical requests make one call),
 versioned events, stale-event handling, offset commits, replay after restart, the Redis
 Streams transport and both services against a real redis-server, both services through
 their REST APIs, post-mortem search and fallback, and the open-source LLM client over HTTP
-against a local OpenAI-compatible server, including replies that cite invented ids.
+against a local OpenAI-compatible server, including replies that cite invented ids or copy
+the worked example.
 
 ## Known limitations
 
@@ -172,8 +189,8 @@ against a local OpenAI-compatible server, including replies that cite invented i
 * A small open model can still write a wrong sentence next to a correct citation; the
   citation check catches missing and invented ids, not every wrong claim. The extractive
   answer stays the default.
-* The tests run the LLM client against a stub server. Check real answers with Ollama
-  before relying on them (`RUN_ON_YOUR_MAC.md`, step 2).
+* The tests run the LLM client against a stub server; `scripts/eval_llm.py` checks a real
+  model.
 * Conversation state lives in the search service's memory.
 
 ## Layout
