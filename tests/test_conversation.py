@@ -41,3 +41,21 @@ def test_conversation_eval_runs(graph):
     summary, rows = evaluate_conversations(lambda: Assistant(graph), load_json("conversations.json"))
     assert summary["turns"] == 32
     assert summary["correct"] >= 28  # measured 28/32; misses follow the retrieval misses
+
+
+def test_small_talk_gets_a_reply_not_an_incident(assistant):
+    res = assistant.ask("hello", "chat")
+    assert res["intent"] == "chat" and res["incident"] is None and res["answer"].startswith("Hi!")
+    assistant.ask("people hitting pay are stuck on a spinner for half a minute and then it errors", "chat")
+    for msg in ("hello", "thanks!", "ok", "what can you do?"):
+        res = assistant.ask(msg, "chat")
+        assert res["incident"] is None and "INC-01" in res["answer"] and "Cause:" not in res["answer"]
+    assert assistant.ask("What caused it?", "chat")["incident"] == "INC-01"
+
+
+def test_unrelated_message_is_unmatched_but_keeps_the_thread(assistant):
+    assistant.ask("people hitting pay are stuck on a spinner for half a minute and then it errors", "lunch")
+    res = assistant.ask("what's for lunch", "lunch")
+    assert res["incident"] is None and "Still on INC-01" in res["answer"]
+    assert assistant.ask("is it fixed?", "lunch")["incident"] == "INC-01"
+    assert assistant.ask("tell me more", "lunch")["incident"] == "INC-01"

@@ -136,6 +136,40 @@ def index_terms(text):
     return [stem(t) for t in tokens(text) if t not in STOPWORDS]
 
 
+# Words that point back at the incident under discussion ("is it fixed?", "tell me more").
+FOLLOW_UP_WORDS = {"it", "its", "this", "that", "these", "those", "them", "they", "still", "again",
+                   "more", "detail", "details", "update", "status", "summary", "summarise",
+                   "summarize", "recap", "explain", "incident", "same", "else"}
+
+# Small talk: every word is from these sets and at least one is a key word.
+_GREETING = {"hello", "hi", "hey", "hiya", "heya", "yo", "hola", "namaste", "greetings", "morning",
+             "afternoon", "evening"}
+_THANKS = {"thanks", "thank", "thx", "ty", "cheers", "bye", "goodbye"}
+_ACK = {"ok", "okay", "cool", "great", "awesome", "nice", "perfect", "alright", "got", "yes", "yeah",
+        "yep", "sure", "fine", "no", "nope"}
+_HELP = {"help"}
+_FILLER = {"good", "there", "all", "everyone", "team", "tracepath", "you", "so", "much", "a", "lot",
+           "very", "see", "later", "it", "that",
+           "me", "please", "can", "what", "do", "does", "how", "this", "work", "who", "are", "i",
+           "use", "to", "for", "the", "again", "and", "an"}
+_HELP_PHRASE = re.compile(r"\b(what (can|do) you do|how does (this|it) work|who are you|how (do|can) i use)\b")
+
+
+def small_talk(question):
+    """'greeting', 'help', 'thanks' or 'ack' when the message is only small talk, else None."""
+    words = tokens(question)
+    if not words or not set(words) <= _GREETING | _THANKS | _ACK | _HELP | _FILLER:
+        return None
+    if set(words) & _HELP or _HELP_PHRASE.search(question.lower()):
+        return "help"
+    if set(words) & _GREETING:
+        return "greeting"
+    if set(words) & _THANKS:
+        return "thanks"
+    if set(words) & _ACK:
+        return "ack"
+    return None
+
 def content_terms(question):
     """Question terms that describe the problem, with intent words removed."""
     return [t for t in tokens(question) if t not in STOPWORDS and t not in INTENT_WORDS]

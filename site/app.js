@@ -127,7 +127,7 @@
     addUser(q);
     const res = await askPy(q, thread);
     addBot(res);
-    showEvidence(res);
+    if (res.intent !== "chat") showEvidence(res);   // small talk leaves the evidence panel alone
     if (res.incident) { last = { question: q, incident: res.incident, intent: res.intent }; showPrompt(); }
   }
 

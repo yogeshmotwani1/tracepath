@@ -139,7 +139,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
   <div class="fig"><b id="f1">47 → 48</b><span>of 50 questions put the right runbook first, keyword → hybrid</span></div>
   <div class="fig"><b id="f2">28 → 30</b><span>of 32 conversation turns stay on the right incident</span></div>
   <div class="fig"><b id="f3">98</b><span>real public post-mortems from 34 organisations</span></div>
-  <div class="fig"><b id="f4">52/52</b><span>pytest tests passing</span></div>
+  <div class="fig"><b id="f4">54/54</b><span>pytest tests passing</span></div>
 </div></section>
 
 <style>
@@ -272,7 +272,7 @@ tr.committed td{border-bottom:3px solid var(--green)}
     <div><h3>Deterministic embeddings</h3><p>The quantised model picks activation scales per batch, so batching texts changed their vectors and the score between runs. Each text is now embedded on its own, which is deterministic and matches transformers.js in a browser to five decimal places.</p></div>
   </div>
   <div class="cmd"><button type="button" id="copyCmd">Copy</button><pre id="cmdText">pip install -r requirements.txt
-python -m pytest                 # 52 tests
+python -m pytest                 # 54 tests
 python -m tracepath.evaluate     # keyword 47/50, hybrid 48/50 runbook ranked first
 ./scripts/run_local.sh           # both services on a local redis-server
 docker compose up --build        # Redis, ingest and search services
@@ -290,7 +290,7 @@ curl -s localhost:8002/ask -H 'content-type: application/json' \
 .tgrid li.failed i{background:var(--red)}
 </style>
 <section id="tests"><div class="wrap">
-  <h2 id="testsTitle">52 of 52 tests pass</h2>
+  <h2 id="testsTitle">54 of 54 tests pass</h2>
   <p class="lede" id="testsNote">Recorded from pytest on Python 3.13.</p>
   <div class="tgrid" id="tgrid"></div>
 </div></section>

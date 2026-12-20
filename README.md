@@ -74,7 +74,10 @@ Two knowledge sources:
    stays on it. The best of the top three hybrid candidates is used only if the question's
    own words support it (BM25 score and at least two matching terms), so off-topic
    questions get "no match" plus the closest public post-mortems; a new question switches
-   the focus only if its incident scores 1.3x higher.
+   the focus only if its incident scores 1.3x higher. Small talk ("hello", "thanks", "what
+   can you do?") gets a short reply naming the current incident, and a message whose words
+   match neither the current incident nor any other is answered as unmatched; neither
+   changes the thread's focus.
 5. **Answer.** `ExtractiveAnswerer` writes a grounded answer from the evidence.
    `OpenLLMAnswerer` (`TRACEPATH_ANSWERER=llm`) sends the evidence, one line per id, to
    any OpenAI-compatible chat endpoint serving an open model, by default Ollama with
@@ -136,7 +139,7 @@ text is now embedded on its own, which is deterministic and matches transformers
 
 ```bash
 pip install -r requirements.txt
-python -m pytest                   # 52 tests (the Redis tests need redis-server installed)
+python -m pytest                   # 54 tests (the Redis tests need redis-server installed)
 python -m tracepath.evaluate       # evaluation summary
 ./scripts/run_local.sh             # both services, on Redis Streams if redis-server is installed
 curl -s localhost:8002/ask -H 'content-type: application/json' \
@@ -171,8 +174,8 @@ Rebuild the data: `python scripts/build_dataset.py`, `python scripts/build_postm
 
 ## Tests
 
-52 pytest tests cover keyword, vector and hybrid retrieval and their regression floors,
-FTS5/Python parity, tokenizer parity with transformers.js, intent handling, follow-ups and
+54 pytest tests cover keyword, vector and hybrid retrieval and their regression floors,
+FTS5/Python parity, tokenizer parity with transformers.js, intent handling, small talk, follow-ups and
 topic switches, the single-flight cache (16 concurrent identical requests make one call),
 versioned events, stale-event handling, offset commits, replay after restart, the Redis
 Streams transport and both services against a real redis-server, both services through

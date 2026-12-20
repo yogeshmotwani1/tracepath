@@ -15,7 +15,7 @@ brew install ollama                 # optional: open-source LLM server
 cd tracepath                        # the repository
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest                    # 52 passed
+python -m pytest                    # 54 passed
 python -m tracepath.evaluate        # keyword 47/50, hybrid 48/50
 ./scripts/run_local.sh              # starts redis-server, ingest (:8001) and search (:8002)
 ```
